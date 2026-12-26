@@ -1,5 +1,5 @@
 // 離線快取：先用快取開啟，背景抓新版，下次開啟就是新版
-const CACHE = 'cobb-v1';
+const CACHE = 'cobb-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
