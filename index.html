@@ -6,8 +6,8 @@
 <title>脊椎側彎量測</title>
 <meta name="claude:search" content="脊椎側彎 Cobb 角量測工具：上傳 X 光或照片，在影像上畫兩條終板線自動算出 Cobb 角度，可標示每一節椎體名稱，並調整亮度、對比、曝光、反相、旋轉、左右反轉、裁切、拉直與梯形（透視）修正；每個 Cobb 角可命名，並可鎖定畫面只做縮放移動，可加垂直線並以比例尺量測各椎節到垂直線的水平距離，填入個案、治療師與 X 光日期後輸出含標記的圖片。深色看片介面，支援手機、平板與電腦，類似量角器或骨科看片軟體。">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=xmas5">
-<link rel="icon" type="image/png" href="icons/icon-192.png?v=xmas5">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=2">
 <meta name="theme-color" content="#16191e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -112,6 +112,16 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 @keyframes spf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes spl{to{stroke-dashoffset:0}}
 .sp-a{overflow:visible}
+#splash:not(.xmas) .hat{display:none}
+#splash.xmas{background:linear-gradient(#5aa9e3,#c3e5f8 75%)}
+#splash.xmas .sp-b{border-radius:20%;box-shadow:0 6px 18px rgba(20,50,90,.18)}
+#splash.xmas .sp-ver{color:#4f6476;z-index:2;bottom:calc(min(37vw,240px) + 6px)}
+.sp-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sp-snow i{position:absolute;top:-6vh;border-radius:50%;background:#fff;animation:snowf linear infinite}
+.sp-snow i.fk{background:none;border-radius:0;color:#fff;font-style:normal;line-height:1}
+@keyframes snowf{to{transform:translate(var(--dx),112vh) rotate(var(--r))}}
+.sp-gnd{position:absolute;left:0;right:0;bottom:0;height:min(37vw,240px);background:linear-gradient(transparent 62%,#f4f9fd 62%);pointer-events:none;display:flex;justify-content:center;align-items:flex-end;animation:spo 1s both}
+.sp-gnd img{height:100%;width:auto;max-width:none}
 .sp-a .hat,.sp-a .hw{transform-box:view-box;transform-origin:130px 8px}
 .sp-a .hat{animation:hatin .55s 1.45s both cubic-bezier(.25,1.35,.5,1)}
 .sp-a .hw{animation:hatw .7s 2s both ease-in-out}
@@ -273,7 +283,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-32</p>
+   <p class="note" id="ver">版本 2026.12.26-33</p>
   </div>
  </aside>
 </main>
@@ -1062,6 +1072,7 @@ setSource(dm.c,true);syncAdj();ui();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-<script>(()=>{const sp=document.getElementById('splash');if(!sp)return;document.getElementById('spv').textContent=(document.getElementById('ver')||{}).textContent||'';const go=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),550)};setTimeout(go,3750);sp.addEventListener('click',go)})()</script>
+<script>(()=>{const sp=document.getElementById('splash');if(!sp)return;document.getElementById('spv').textContent=(document.getElementById('ver')||{}).textContent||'';const md=new Date(),mm=md.getMonth()+1,dd=md.getDate();if(mm===12||(mm===1&&dd<=6)||/[?&]xmas/.test(location.search)){sp.classList.add('xmas');const sn=document.createElement('div');sn.className='sp-snow';for(let i=0;i<46;i++){const e=document.createElement('i'),fk=i%5===0,z=fk?10+Math.random()*12:2+Math.random()*5;if(fk){e.className='fk';e.textContent='❄';e.style.fontSize=z+'px'}else{e.style.width=e.style.height=z+'px'}e.style.left=Math.random()*100+'%';e.style.opacity=.55+Math.random()*.45;e.style.setProperty('--dx',(Math.random()*40-20)+'px');e.style.setProperty('--r',(Math.random()*360-180)+'deg');const du=3+Math.random()*4;e.style.animationDuration=du+'s';e.style.animationDelay=(-Math.random()*du)+'s';sn.appendChild(e)}sp.prepend(sn);const g=document.createElement('div');g.className='sp-gnd';g.innerHTML='<img alt="" src="'+(sp.dataset.gnd||'icons/xmas-ground.png')+'">';sp.appendChild(g)}
+const go=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),550)};setTimeout(go,3750);sp.addEventListener('click',go)})()</script>
 </body>
 </html>
