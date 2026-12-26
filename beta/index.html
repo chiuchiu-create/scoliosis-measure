@@ -302,7 +302,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-50 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-51 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -931,13 +931,13 @@ $('gcancel').onclick=geoEnd;$('gok').onclick=geoApply;$('geo').onclick=geoStart;
 /* ---------- plumb line & distance ---------- */
 const PC='#f5b041';
 const cmpp=()=>{if(!S.calL)return null;const d=Math.hypot(S.calL.a.x-S.calL.b.x,S.calL.a.y-S.calL.b.y);return d>2&&S.calLen>0?S.calLen/d:null};
-function dstr(b,force){if(!S.plumb||(!force&&(!S.showD||b.nd)))return'';const px=Math.abs(b.x-S.plumb.x),c=cmpp();return c?(px*c).toFixed(2)+' cm':Math.round(px)+' px'}
+function dstr(b,force){if(!S.plumb||(!force&&(!S.showD||b.nd)))return'';const px=b.x-S.plumb.x,c=cmpp(),v=c?(px*c).toFixed(2):String(Math.round(px));return(/^-0(\.0+)?$/.test(v)?v.slice(1):v)+(c?' cm':' px')}
 function plAt(n){const b=S.labels.find(l=>l.t===n);push();S.plumb=b?{x:b.x,y:b.y}:{x:src.width/2,y:src.height/2};ui();if(!b)hint('尚未標示 '+n+'，先放在影像中央')}
 function distUI(){
  $('pl').checked=!!S.plumb;
  const ls=[...S.labels].sort((a,b)=>a.y-b.y);
  $('dlist').innerHTML=!S.plumb?'<p class="empty">打開垂直線後，這裡會列出每個椎節標籤到垂直線的水平距離</p>':!ls.length?'<p class="empty">到「椎節」分頁點椎體，就會顯示距離</p>':
-  ls.map(b=>`<label class="meas" style="gap:10px;align-items:center"><input type="checkbox" data-t="${esc(b.t)}" ${b.nd?'':'checked'} style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span style="flex:1">${esc(b.t)}　${b.x<S.plumb.x?'偏左':'偏右'}</span><b style="color:${PC};font-size:22px;${b.nd?'opacity:.35':''}">${dstr(b,true)}</b></label>`).join('')+'<p class="note" style="margin:6px 0 0">打勾的椎節才會在圖上顯示距離</p>';
+  ls.map(b=>`<label class="meas" style="gap:10px;align-items:center"><input type="checkbox" data-t="${esc(b.t)}" ${b.nd?'':'checked'} style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span style="flex:1">${esc(b.t)}　${b.x<S.plumb.x?'偏左':'偏右'}</span><b style="color:${PC};font-size:22px;${b.nd?'opacity:.35':''}">${dstr(b,true)}</b></label>`).join('')+'<p class="note" style="margin:6px 0 0">垂直線左邊為負值、右邊為正值。打勾的椎節才會在圖上顯示距離</p>';
  const c=cmpp();$('calInfo').textContent=c?`已設定：1 cm ≈ ${(1/c).toFixed(1)} 像素`:'尚未設定：距離先以像素顯示。按上方按鈕，在 X 光旁的尺上拖出一段長度（例如 10 cm）。';
  $('calb').classList.toggle('on',calMode);$('calb').textContent=calMode?'完成':'在尺上畫比例線';
 }
@@ -1026,7 +1026,7 @@ $('cgrid').onclick=()=>{cGrid=!cGrid;cmpBtns();draw()};
 $('clock').onclick=()=>{cLock=!cLock;drag=null;pinch=null;cmpBtns()};
 function cmpData(){
  const o=order(),ss=o.map(slotGet);if(!ss[0]||!ss[1]||!ss[0].src||!ss[1].src)return null;
- const info=o.map(i=>withSlot(i,()=>({date:xd,curves:pairs().map((p,j)=>({name:labelName(j),deg:p.deg})),c:cmpp(),pl:!!S.plumb,labs:S.plumb?S.labels.filter(b=>!b.nd).map(b=>({t:b.t,px:Math.abs(b.x-S.plumb.x)})):[]})));
+ const info=o.map(i=>withSlot(i,()=>({date:xd,curves:pairs().map((p,j)=>({name:labelName(j),deg:p.deg})),c:cmpp(),pl:!!S.plumb,labs:S.plumb?S.labels.filter(b=>!b.nd).map(b=>({t:b.t,px:b.x-S.plumb.x})):[]})));
  const A=info[0].curves,B=info[1].curves,used=new Set(),curves=[];
  A.forEach((a,j)=>{let k=B.findIndex((b,m)=>!used.has(m)&&b.name===a.name);if(k<0&&j<B.length&&!used.has(j))k=j;if(k>=0)used.add(k);const b=k>=0?B[k]:null;curves.push({name:b&&b.name!==a.name?a.name+' / '+b.name:a.name,a:a.deg,b:b?b.deg:null})});
  B.forEach((b,m)=>{if(!used.has(m))curves.push({name:b.name,a:null,b:b.deg})});
