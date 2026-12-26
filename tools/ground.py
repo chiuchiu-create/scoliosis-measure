@@ -91,7 +91,7 @@ X.ground(im)
 tree(im,70,488,150)
 for g in [G.Box(200,456,50,36,36,28,G.GREEN,G.R_GOLD),G.Cyl(300,458,44,0,36,15,G.RED,G.R_WHITE),
           G.Cyl(142,494,62,0,48,20,G.GOLD,G.R_RED),G.Box(230,498,62,44,40,-34,G.WHITE,G.R_RED),
-          G.Box(326,498,66,48,46,26,G.BLUE,G.R_GOLD)]: g.draw(im)
+          G.Box(326,498,66,48,46,26,G.BLUE,G.R_GOLD)]: G.soft(g,im)
 snowman(im,440,492,130)
 d=ImageDraw.Draw(im); d.ellipse([P(-60),P(500),P(580),P(570)],fill=(248,251,254,255))
 def fin(img,name):

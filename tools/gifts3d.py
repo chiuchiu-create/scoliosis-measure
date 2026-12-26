@@ -32,7 +32,7 @@ class Box:
         sh = Image.new('RGBA', (N, N), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
         foot = [s.pr(x, 0, z) for x, z in [(-w, -d), (w, -d), (w, d), (-w, d)]]
         sd.polygon([(x + P(4), y + P(3)) for x, y in foot], fill=(30, 50, 80, 90))
-        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(P(4))))
+        if not getattr(s, 'ns', False): im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(P(4))))
         lay = Image.new('RGBA', (N, N), (0, 0, 0, 0)); dr = ImageDraw.Draw(lay)
         c, sn = math.cos(s.yaw), math.sin(s.yaw)
         faces = []
@@ -64,7 +64,7 @@ class Box:
         poly_grad(lay, [s.pr(*q) for q in [(-w, h, -r), (w, h, -r), (w, h, r), (-w, h, r)]], shade(s.rib, 1.15), shade(s.rib, 1.0))
         im.alpha_composite(lay)
         bx, byy = s.pr(0, h, 0)
-        bow(im, bx / X.S, byy / X.S, max(11, s.w * .2), s.rib, s.yaw)
+        bow(im, bx / X.S, byy / X.S, max(14, s.w * .27), s.rib, s.yaw)
     def rw(s): return max(3.5, s.w * .07)
 
 class Cyl(Box):
@@ -74,7 +74,7 @@ class Cyl(Box):
         e = r * t
         sh = Image.new('RGBA', (N, N), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
         sd.ellipse([P(cx - r + 4), P(by - e + 3), P(cx + r + 4), P(by + e + 3)], fill=(30, 50, 80, 90))
-        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(P(4))))
+        if not getattr(s, 'ns', False): im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(P(4))))
         lay = Image.new('RGBA', (N, N), (0, 0, 0, 0)); dr = ImageDraw.Draw(lay)
         # body: horizontal shading via thin vertical strips
         steps = int(P(2 * r))
@@ -98,7 +98,7 @@ class Cyl(Box):
         x = cx + r * off
         dr.polygon([(P(x - s.rw()), P(by - h - e * .95)), (P(x + s.rw()), P(by - h - e * .95)), (P(x + s.rw()), P(by - h + e * .95)), (P(x - s.rw()), P(by - h + e * .95))], fill=shade(s.rib, 1.12))
         im.alpha_composite(lay)
-        bow(im, x, by - h, max(11, s.w * .22), s.rib, s.yaw)
+        bow(im, x, by - h, max(14, s.w * .29), s.rib, s.yaw)
 
 def bow(im, cx, cy, sz, col, yaw=0):
     lay = Image.new('RGBA', (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -153,3 +153,16 @@ def gifts(im):
         Box(458, 490, 78, 56, 62, -40, GOLD, R_WHITE),
     ]
     for g in items: g.draw(im)
+
+from PIL import ImageChops
+def soft(g, im, r=2.2):
+    g.ns = True
+    t = Image.new('RGBA', (N, N), (0, 0, 0, 0)); g.draw(t)
+    a = t.getchannel('A')
+    hard = a.point(lambda v: 255 if v > 95 else 0)
+    rnd = hard.filter(ImageFilter.GaussianBlur(P(r))).point(lambda v: 255 if v > 140 else 0).filter(ImageFilter.GaussianBlur(P(.6)))
+    t.putalpha(Image.composite(rnd, a, hard))
+    bb = rnd.getbbox()
+    sh = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).ellipse([bb[0] + P(2), bb[3] - P(7), bb[2] + P(8), bb[3] + P(6)], fill=(30, 50, 80, 95))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(P(4)))); im.alpha_composite(t)
