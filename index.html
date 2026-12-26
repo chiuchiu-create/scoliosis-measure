@@ -236,7 +236,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
   <div class="pane" id="p-lab" hidden>
    <div class="row" style="align-items:center">
     <span style="flex:1;font-size:15px">目前椎節 <b id="cur" style="color:var(--acc);font-size:22px;margin-left:6px">未選</b></span>
-    <span class="note" style="flex:0 0 auto;font-size:13px">選椎節 → 壓住夾子尾端拖曳，針尖對準</span>
+    <span class="note" style="flex:0 0 auto;font-size:13px">選椎節 → 壓住小手拖曳，棒尖對準</span>
    </div>
    <div id="chips"></div>
    <div class="row"><input type="text" id="ctext" maxlength="12" style="flex:1 1 0" aria-label="自訂標籤"><button id="cuse" style="flex:0 0 auto">用自訂名稱</button></div>
@@ -245,7 +245,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
     <button id="del2">刪除選取</button>
     <button id="clrb">清除標籤</button>
    </div>
-   <p class="note">選一個椎節後會出現大頭針，壓住夾子尾端拖曳，針尖就是標記點。點已標好的椎節可以再調整；單指拖曳空白處移動畫面。</p>
+   <p class="note">選一個椎節後會出現拿著指揮棒的小手，壓住小手拖曳，棒尖就是標記點。點已標好的椎節可以再調整；單指拖曳空白處移動畫面。</p>
   </div>
 
   <div class="pane" id="p-dist" hidden>
@@ -301,7 +301,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-46</p>
+   <p class="note" id="ver">版本 2026.12.26-48</p>
   </div>
  </aside>
 </main>
@@ -509,21 +509,16 @@ let raf=0;
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
 function pinIdx(){return tab==='lab'&&sel&&sel.k==='lb'&&S.labels[sel.i]?sel.i:-1}
 const PU={x:.42,y:.91};
-function pinGeo(p){const P=d=>({x:p.x+PU.x*d,y:p.y+PU.y*d});return{h:P(26),e:P(92),tl:P(104)}}
+const HAND=new Image();HAND.onload=()=>draw();HAND.src="icons/hand.png?v=1";
+const HK=.32,HT={x:9,y:8},HC={x:240,y:262},HA=Math.atan2(218,206);
+function pinGeo(p){const P=d=>({x:p.x+PU.x*d,y:p.y+PU.y*d}),r=Math.atan2(PU.y,PU.x)-HA,dx=(HC.x-HT.x)*HK,dy=(HC.y-HT.y)*HK;
+ return{h:P(20),tl:{x:p.x+dx*Math.cos(r)-dy*Math.sin(r),y:p.y+dx*Math.sin(r)+dy*Math.cos(r)}}}
 function drawPin(g,p){
- const {h,e,tl}=pinGeo(p),an=Math.atan2(PU.y,PU.x);
- g.save();g.lineCap='round';
- g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(h.x,h.y);g.stroke();
- g.strokeStyle='#f2f2f2';g.lineWidth=1.6;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(h.x,h.y);g.stroke();
- g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,7,0,7);g.stroke();
- g.translate(h.x,h.y);g.rotate(an);
- g.fillStyle='#ee8a8f';g.beginPath();g.arc(0,0,6.5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
- g.fillStyle='rgba(22,25,30,.88)';g.strokeStyle=PINC;g.lineWidth=2;g.beginPath();g.roundRect(8,-8,70,16,8);g.fill();g.stroke();
- g.strokeStyle='rgba(111,207,214,.7)';g.lineWidth=1.5;for(let x=22;x<=64;x+=8){g.beginPath();g.moveTo(x,-4);g.lineTo(x,4);g.stroke()}
+ g.save();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=3;g.beginPath();g.arc(p.x,p.y,7,0,7);g.stroke();
+ g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(p.x,p.y,7,0,7);g.stroke();
+ if(HAND.complete&&HAND.naturalWidth){g.translate(p.x,p.y);g.rotate(Math.atan2(PU.y,PU.x)-HA);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6;g.shadowOffsetY=2;
+  g.drawImage(HAND,-HT.x*HK,-HT.y*HK,HAND.naturalWidth*HK,HAND.naturalHeight*HK)}
  g.restore();
- g.fillStyle=PINC;g.globalAlpha=.9;g.beginPath();g.arc(tl.x,tl.y,17,0,7);g.fill();g.globalAlpha=1;
- g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
- g.fillStyle='#fff';g.beginPath();g.arc(tl.x,tl.y,4,0,7);g.fill();
 }
 function pinHit(x,y,touch){
  const pi=pinIdx();if(pi<0)return null;const p=T(V)(S.labels[pi]),{h,tl}=pinGeo(p);
@@ -670,7 +665,7 @@ function ui(){
  $('mlist').innerHTML=ps.length?ps.map((p,i)=>`<button class="meas" data-i="${i}"><b style="color:${COL[i%COL.length]}">${p.deg.toFixed(1)}°</b><span>${esc(labelName(i))} <svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button>`).join('')
   :`<p class="empty">${done().length===1?'再畫第二條線，就會顯示 Cobb 角':'畫兩條線（上端椎上緣、下端椎下緣）即可算出 Cobb 角'}</p>`;
  const h=locked?'已鎖定：只能縮放與移動畫面':geo?(geo.mode==='crop'?'拖曳白框的角裁切，拖框內移動':'拖曳四個藍點做梯形微調'):!src?'請按右上角「上傳影像」':demo&&!hist.length?'這是示範影像，可直接試拖曳端點，或上傳自己的 X 光':
-  panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?(pinIdx()>=0?'壓住夾子尾端拖曳，讓針尖對準椎體':'先在下方選一個椎節'):tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
+  panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?(pinIdx()>=0?'壓住小手拖曳，讓棒尖對準椎體':'先在下方選一個椎節'):tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
  $('res').style.display=geo?'none':'';$('lk').style.display=geo||tab==='cmp'?'none':'';renderSlots();
  const hn=$('hint'),np=ps.length>0;
  if(!hintMsg)hn.hidden=true;
