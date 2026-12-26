@@ -300,7 +300,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-48 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-49 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -507,7 +507,7 @@ function scene(g,v){
 let raf=0;
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
 function pinIdx(){return tab==='lab'&&sel&&sel.k==='lb'&&S.labels[sel.i]?sel.i:-1}
-const PU={x:.42,y:.91};
+const PU={x:.743,y:.669};
 const HAND=new Image();HAND.onload=()=>draw();HAND.src="../icons/hand.png?v=1";
 const HK=.32,HT={x:9,y:8},HC={x:240,y:262},HA=Math.atan2(218,206);
 function pinGeo(p){const P=d=>({x:p.x+PU.x*d,y:p.y+PU.y*d}),r=Math.atan2(PU.y,PU.x)-HA,dx=(HC.x-HT.x)*HK,dy=(HC.y-HT.y)*HK;
