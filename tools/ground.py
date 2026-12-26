@@ -46,16 +46,21 @@ def tree(im, cx, by, h):
     d.polygon(pts,fill=(255,206,60,255),outline=(220,160,30,255))
     im.alpha_composite(lay)
 
+def arm(cx,by,h,s):
+    lay=Image.new('RGBA',(N,N),(0,0,0,0));d=ImageDraw.Draw(lay)
+    rb=h*.25;yb=by-rb
+    x0,y0=cx+s*rb*.9,yb-rb*.45; x1,y1=cx+s*rb*1.75,yb-rb*1.15
+    d.line([P(x0),P(y0),P(x1),P(y1)],fill=(110,74,44,255),width=int(P(2.6)))
+    d.line([P(x0+(x1-x0)*.65),P(y0+(y1-y0)*.65),P(x0+(x1-x0)*.65+s*7),P(y0+(y1-y0)*.65-9)],fill=(110,74,44,255),width=int(P(2.1)))
+    d.line([P(x1),P(y1),P(x1+s*6),P(y1-3)],fill=(110,74,44,255),width=int(P(1.8)))
+    d.line([P(x1),P(y1),P(x1+s*2),P(y1-7)],fill=(110,74,44,255),width=int(P(1.8)))
+    return lay,(x0,y0)
+
 def snowman(im, cx, by, h):
     soft_shadow(im,(cx-h*.36,by-7,cx+h*.36,by+7))
     lay=Image.new('RGBA',(N,N),(0,0,0,0));d=ImageDraw.Draw(lay)
     rb,rh=h*.25,h*.25
     yb=by-rb; yh=yb-rb-rh*.55
-    # arms (twigs)
-    for s in(-1,1):
-        x0,y0=cx+s*rb*.7,yb-rb*.45; x1,y1=cx+s*rb*1.55,yb-rb*1.15
-        d.line([P(x0),P(y0),P(x1),P(y1)],fill=(110,74,44,255),width=int(P(2.4)))
-        d.line([P(x0+(x1-x0)*.7),P(y0+(y1-y0)*.7),P(x0+(x1-x0)*.7+s*6),P(y0+(y1-y0)*.7-8)],fill=(110,74,44,255),width=int(P(2)))
     for (y,r) in [(yb,rb),(yh,rh)]:
         d.ellipse([P(cx-r),P(y-r),P(cx+r),P(y+r)],fill=(252,253,255,255))
         d.ellipse([P(cx+r*.05),P(y-r*.2),P(cx+r*.95),P(y+r*.95)],fill=(232,240,248,255))
@@ -89,6 +94,14 @@ for g in [G.Box(200,456,50,36,36,28,G.GREEN,G.R_GOLD),G.Cyl(300,458,44,0,36,15,G
           G.Box(326,498,66,48,46,26,G.BLUE,G.R_GOLD)]: g.draw(im)
 snowman(im,440,492,130)
 d=ImageDraw.Draw(im); d.ellipse([P(-60),P(500),P(580),P(570)],fill=(248,251,254,255))
-crop=im.crop((0,P(320),N,N))
-w=1100;crop=crop.resize((w,int(crop.height*w/crop.width)),Image.LANCZOS)
-crop.save('xm/xmas-ground.png',optimize=True);print(crop.size)
+def fin(img,name):
+    c=img.crop((0,P(320),N,N));w=1100;c=c.resize((w,int(c.height*w/c.width)),Image.LANCZOS)
+    if name!='xmas-ground':c=c.crop(c.getbbox())
+    c.save('xm/'+name+'.png',optimize=True);return c
+c=fin(im,'xmas-ground');print(c.size)
+for s_,nm in((-1,'arm-l'),(1,'arm-r')):
+    lay,(x0,y0)=arm(440,492,130,s_)
+    full=lay.crop((0,P(320),N,N)).resize((1100,412),Image.LANCZOS);bb=full.getbbox()
+    full.crop(bb).save('xm/'+nm+'.png',optimize=True)
+    sx=x0*1100/512; sy=(y0-320)*1100/512
+    print(nm,'box%',[round(bb[0]/11,2),round(bb[1]/4.12,2),round((bb[2]-bb[0])/11,2)],'pivot%',[round((sx-bb[0])/(bb[2]-bb[0])*100,1),round((sy-bb[1])/(bb[3]-bb[1])*100,1)])
