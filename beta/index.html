@@ -36,6 +36,7 @@ header .up{border:0;background:var(--acc);color:#fff;border-radius:10px;min-heig
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+[hidden]{display:none!important}
 #stage{position:relative;background:#000;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ov{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
@@ -280,7 +281,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
   </div>
   <div class="pane" id="p-cmp" hidden>
    <div class="card" id="cmpt"></div>
-   <button class="pri" id="csave"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出比較圖</button>
+   <button class="pri" id="csave"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>標示完成，輸入個案資料</button>
    <p class="note">依 X 光日期排列，較早的在前。每張可以各自雙指縮放、拖曳。要修改線條，點左上角的縮圖切到那一張再編輯。距離要比較 cm，兩張都要先設定比例尺。</p>
   </div>
   <div class="pane" id="p-prev" hidden>
@@ -302,7 +303,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-51 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-52 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -348,7 +349,7 @@ function setSource(c,isDemo){
  src=c;demo=!!isDemo;
  srcData=c.getContext('2d').getImageData(0,0,c.width,c.height);
  proc.width=c.width;proc.height=c.height;
- applyAdj();fit();if(tab==='cmp')fitCmp();
+ applyAdj();fit();if(cmpView())fitCmp();
 }
 function loadFile(f){if(prev)prevEnd();
  if(!f||!/^image\//.test(f.type)){hint('請選擇圖片檔（JPG、PNG、HEIC 截圖等）');return}
@@ -428,7 +429,7 @@ function resize(){
  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  if(!src||!fitS.done||(fitted&&!pointers.size&&!drag)){fit();fitS.done=1}else draw();
  if(prev)fitPrev();
- if(tab==='cmp')fitCmp();
+ if(cmpView())fitCmp();
 }
 const disp=()=>geo?geoCv:src;
 function fitS(){const d=disp();return d?Math.min(W/d.width,H/d.height)*0.94:1}
@@ -532,9 +533,10 @@ function pick(n){
  if(i<0){push();const c=toImg(W/2-30,H*.4);if(src){c.x=Math.max(0,Math.min(src.width,c.x));c.y=Math.max(0,Math.min(src.height,c.y))}S.labels.push({...c,t:n});i=S.labels.length-1}
  S.next=n;sel={k:'lb',i};ui();
 }
+function cmpView(){return tab==='cmp'||(tab==='out'&&!!outCmp)}
 function paint(){
  if(prev){ctx.setTransform(dpr,0,0,dpr,0,0);paintPrev();return}
- if(tab==='cmp'&&!geo){ctx.setTransform(dpr,0,0,dpr,0,0);paintCmp();return}
+ if(cmpView()&&!geo){ctx.setTransform(dpr,0,0,dpr,0,0);paintCmp();return}
  ctx.setTransform(dpr,0,0,dpr,0,0);scene(ctx,V);
  if(!geo&&src){const pi=pinIdx();if(pi>=0)drawPin(ctx,T(V)(S.labels[pi]))}
  if(loupe){
@@ -571,7 +573,7 @@ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.c
 let space=false;
 cv.addEventListener('pointerdown',e=>{
  if(prev){cv.setPointerCapture(e.pointerId);const p=pos(e);pointers.set(e.pointerId,p);prevDown(p,e.pointerType!=='mouse');return}
- if(tab==='cmp'){cv.setPointerCapture(e.pointerId);const p=pos(e);pointers.set(e.pointerId,p);cmpDown(p);return}
+ if(cmpView()){cv.setPointerCapture(e.pointerId);const p=pos(e);pointers.set(e.pointerId,p);cmpDown(p);return}
  if(!src)return;cv.setPointerCapture(e.pointerId);const p=pos(e);pointers.set(e.pointerId,p);
  if(pointers.size===2){
   if(drag&&drag.create){S.lines.splice(drag.li,1);hist.pop();if(pending===drag.li)pending=null}
@@ -580,7 +582,7 @@ cv.addEventListener('pointerdown',e=>{
  }
  if(pointers.size>2)return;
  const touch=e.pointerType!=='mouse';
- if(locked){drag={k:'pan',sx:p.x,sy:p.y,v:{...V}};return}
+ if(locked||tab==='out'){drag={k:'pan',sx:p.x,sy:p.y,v:{...V}};return}
  if(geo){drag=geoDown(p);draw();return}
  const bh=boxes.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
  if(bh&&pending===null){openRn(bh.i);return}
@@ -611,7 +613,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;const p=pos(e);pointers.set(e.pointerId,p);
  if(prev){prevMove(p);return}
- if(tab==='cmp'){cmpMove(p);return}
+ if(cmpView()){cmpMove(p);return}
  if(pinch&&pointers.size===2){
   const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},v=pinch.v;
   const s=Math.max(fitS()*0.5,Math.min(v.s*d/pinch.d,fitS()*20));
@@ -646,7 +648,7 @@ function end(e){
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(prev){const p=pos(e);pzoom(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}const p=pos(e);if(tab==='cmp'){const si=cmpAt(p);if(si>=0&&!cLock)czoom(si,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}if(!src)return;zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(prev){const p=pos(e);pzoom(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}const p=pos(e);if(cmpView()){const si=cmpAt(p);if(si>=0&&!cLock)czoom(si,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}if(!src)return;zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y)},{passive:false});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 
 /* ---------- labels ---------- */
@@ -668,7 +670,7 @@ function ui(){
   :`<p class="empty">${done().length===1?'再畫第二條線，就會顯示 Cobb 角':'畫兩條線（上端椎上緣、下端椎下緣）即可算出 Cobb 角'}</p>`;
  const h=locked?'已鎖定：只能縮放與移動畫面':geo?(geo.mode==='crop'?'拖曳白框的角裁切，拖框內移動':'拖曳四個藍點做梯形微調'):!src?'請按右上角「上傳影像」':demo&&!hist.length?'這是示範影像，可直接試拖曳端點，或上傳自己的 X 光':
   panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?(pinIdx()>=0?'壓住小手拖曳，讓棒尖對準椎體':'先在下方選一個椎節'):tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
- $('res').style.display=geo?'none':'';$('lk').style.display=geo||tab==='cmp'?'none':'';renderSlots();
+ $('res').style.display=geo?'none':'';$('lk').style.display=geo||tab==='cmp'||tab==='out'?'none':'';renderSlots();
  const hn=$('hint'),np=ps.length>0;
  if(!hintMsg)hn.hidden=true;
  hn.style.top='64px';
@@ -683,7 +685,7 @@ function ui(){
  draw();
 }
 function setTab(t){
- tab=t;if(typeof outUI==='function'&&outCmp){outCmp=false;outUI()}calMode=false;if(pending!==null&&t!=='cobb'){S.lines.splice(pending,1);hist.pop();pending=null}
+ tab=t;if(typeof outUI==='function'&&outCmp){outCmp=false;outUI()}if(t==='out')sel=null;calMode=false;if(pending!==null&&t!=='cobb'){S.lines.splice(pending,1);hist.pop();pending=null}
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  ['cobb','lab','dist','img','cmp','out'].forEach(k=>$('p-'+k).hidden=k!==t);if(t==='cmp')fitCmp();ui();
 }
@@ -819,7 +821,7 @@ function prevMove(p){
 }
 function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
 var outCmp=false;
-function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('outcmp').hidden=!outCmp}
+function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('outcmp').hidden=!outCmp;if(typeof renderSlots==='function')renderSlots();if(outCmp)fitCmp();else{fit();draw()}}
 $('save').onclick=()=>prevStart(outCmp?1:0);
 $('outback').onclick=()=>setTab('cmp');
 $('pvq').onclick=prevEnd;
@@ -974,7 +976,7 @@ let slotSig='',idc=0;const thumbs=new WeakMap();
 const sid=o=>o?(o._id||(o._id=++idc)):0;
 function thumbOf(s){if(!s||!s.src)return'';let t=thumbs.get(s.src);if(!t){const h=100,w=Math.max(30,Math.round(s.src.width/s.src.height*h)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(s.proc,0,0,w,h);t=c.toDataURL('image/jpeg',.7);thumbs.set(s.src,t)}return t}
 function renderSlots(){
- const el=$('slots'),o=slotGet(1-cur),show=!geo&&tab!=='cmp'&&!!(o&&o.src);el.hidden=!show;if(!show){slotSig='';return}
+ const el=$('slots'),o=slotGet(1-cur),show=!geo&&!cmpView()&&!!(o&&o.src);el.hidden=!show;if(!show){slotSig='';return}
  const sig=[cur,...[0,1].map(i=>{const q=slotGet(i);return sid(q&&q.src)+'|'+(q&&q.xd||'')})].join(',');if(sig===slotSig)return;slotSig=sig;
  el.innerHTML=order().map(i=>{const q=slotGet(i),t=thumbOf(q);return`<button class="thumb${i===cur?' on':''}" data-s="${i}" aria-label="切換到${esc(slotName(i))}">${t?`<img src="${t}" alt="">`:'<span class="ph">空白</span>'}<small>${q&&q.xd?esc(fmtD(q.xd).slice(2)):'第 '+(i+1)+' 張'}</small></button>`}).join('');
 }
