@@ -45,20 +45,20 @@ class Box:
             rz = nx * sn + nz * c
             if rz < 0:
                 rx = nx * c - nz * sn
-                f = .98 - .16 * (rx + 1) / 2   # lit from the left
+                f = .98 - .3 * (rx + 1) / 2   # lit from the left
                 faces.append((quad, f, (nx, nz)))
         for quad, f, n in faces:
             pts = [s.pr(*q) for q in quad]
-            poly_grad(lay, pts, shade(s.col, f + .02), shade(s.col, f - .03))
+            poly_grad(lay, pts, shade(s.col, f + .08), shade(s.col, f - .12))
             # vertical ribbon across face centre
             if n[0] == 0:
                 a = [(-s.rw(), 0, quad[0][2]), (s.rw(), 0, quad[0][2]), (s.rw(), h, quad[0][2]), (-s.rw(), h, quad[0][2])]
             else:
                 a = [(quad[0][0], 0, -s.rw()), (quad[0][0], 0, s.rw()), (quad[0][0], h, s.rw()), (quad[0][0], h, -s.rw())]
-            poly_grad(lay, [s.pr(*q) for q in a], shade(s.rib, f + .02), shade(s.rib, f - .04))
+            poly_grad(lay, [s.pr(*q) for q in a], shade(s.rib, f + .1), shade(s.rib, f - .15))
         # lid band line
         top = [(-w, h, -d), (w, h, -d), (w, h, d), (-w, h, d)]
-        poly_grad(lay, [s.pr(*q) for q in top], shade(s.col, 1.07), shade(s.col, 1.05))
+        poly_grad(lay, [s.pr(*q) for q in top], shade(s.col, 1.12), shade(s.col, 1.0))
         r = s.rw()
         poly_grad(lay, [s.pr(*q) for q in [(-r, h, -d), (r, h, -d), (r, h, d), (-r, h, d)]], shade(s.rib, 1.15), shade(s.rib, 1.0))
         poly_grad(lay, [s.pr(*q) for q in [(-w, h, -r), (w, h, -r), (w, h, r), (-w, h, r)]], shade(s.rib, 1.15), shade(s.rib, 1.0))
@@ -80,7 +80,7 @@ class Cyl(Box):
         steps = int(P(2 * r))
         for i in range(steps):
             u = i / steps * 2 - 1
-            f = 1.02 - .14 * ((u + .55) ** 2) / 2.4
+            f = 1.05 - .35 * ((u + .55) ** 2) / 2.4
             x = P(cx - r) + i
             yb = P(by) + P(e) * math.sqrt(max(0, 1 - u * u))
             dr.line([(x, P(by - h)), (x, yb)], fill=shade(s.col, f))
@@ -115,7 +115,7 @@ def bow(im, cx, cy, sz, col, yaw=0):
             ca, sa = math.cos(a), math.sin(a)
             pts.append((P((cx + ex) / 2 + px * ca - py * sa), P((cy + ey) / 2 + px * sa + py * ca)))
         d.polygon(pts, fill=shade(col, .92 if sgn < 0 else 1.05))
-        
+        d.line(pts + [pts[0]], fill=shade(col, .7), width=int(P(1)))
     for sgn in (-1, 1):
         d.polygon([(P(cx), P(cy)), (P(cx + sgn * sz * .55), P(cy + sz * .9)), (P(cx + sgn * sz * .28), P(cy + sz * .95))], fill=shade(col, .85))
     d.ellipse([P(cx - sz * .22), P(cy - sz * .2), P(cx + sz * .22), P(cy + sz * .2)], fill=shade(col, .8))
@@ -138,8 +138,8 @@ def pine(im, x, y, ang, L, flip=1):
                 d.line([P(px), P(py), P(px + math.cos(na) * nl), P(py + math.sin(na) * nl)], fill=(46, 92, 58, 255) if s < 0 else (64, 118, 74, 255), width=int(P(1.6)))
     im.alpha_composite(lay)
 
-GOLD, RED, WHITE, GREEN, BLUE = (222, 184, 96), (196, 72, 70), (246, 238, 222), (98, 150, 108), (112, 150, 176)
-R_RED, R_GOLD, R_WHITE = (204, 74, 76), (230, 190, 100), (250, 246, 236)
+GOLD, RED, WHITE, GREEN, BLUE = (226, 176, 50), (206, 36, 44), (240, 242, 246), (44, 138, 88), (66, 128, 198)
+R_RED, R_GOLD, R_WHITE = (214, 30, 40), (240, 194, 64), (250, 250, 252)
 
 def gifts(im):
     pine(im, 4, 470, -40, 60); pine(im, 508, 470, -140, 60, -1)
@@ -155,7 +155,7 @@ def gifts(im):
     for g in items: g.draw(im)
 
 from PIL import ImageChops
-def soft(g, im, r=3):
+def soft(g, im, r=2.2):
     g.ns = True
     t = Image.new('RGBA', (N, N), (0, 0, 0, 0)); g.draw(t)
     a = t.getchannel('A')
