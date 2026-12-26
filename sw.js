@@ -1,17 +1,27 @@
-// 離線快取：先用快取開啟，背景抓新版，下次開啟就是新版
-const CACHE = 'cobb-v2';
+// 網頁本體：先抓網路上的最新版（不用瀏覽器快取），沒網路時才用離線快取
+// 圖示、字型等：先用快取，背景更新
+const CACHE = 'cobb-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const r = e.request;
+  if (r.method !== 'GET') return;
+  const page = r.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(r.url).pathname);
+  if (page) {
+    e.respondWith(fetch(r, {cache: 'no-cache'}).then(res => {
+      if (res.ok) caches.open(CACHE).then(c => c.put('./index.html', res.clone()));
+      return res;
+    }).catch(() => caches.match('./index.html')));
+    return;
+  }
   e.respondWith(caches.open(CACHE).then(async c => {
-    const hit = await c.match(e.request, {ignoreSearch: true});
-    const net = fetch(e.request).then(r => { if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; }).catch(() => hit);
+    const hit = await c.match(r);
+    const net = fetch(r).then(res => { if (res.ok || res.type === 'opaque') c.put(r, res.clone()); return res; }).catch(() => hit);
     return hit || net;
   }));
 });
