@@ -54,6 +54,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 .modal[hidden]{display:none}
 .modal .box{background:var(--panel);border-radius:14px;padding:18px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
 .modal .box>b{font-size:17px}
+.dpick{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#0f1215;font-size:17px;overflow:hidden;cursor:pointer}
+.dpick.empty span{color:var(--mute)}
+.dpick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0;padding:0;border:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 #cbt{display:flex;gap:6px;flex:none}
 #cbt[hidden]{display:none}
 #cbt button{min-height:40px;padding:0 10px;font-size:14px;gap:4px}
@@ -261,7 +264,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-20 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-21 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -278,7 +281,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
  <div class="box"><b>這張要怎麼放？</b><div id="updb" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" id="updq">取消</button></div>
 </div>
 <div id="dtd" class="modal" hidden>
- <form class="box" id="dtf"><b>這張 X 光的拍攝日期</b><input type="date" id="dti" aria-label="X 光拍攝日期"><p class="note">之後也可以在「儲存」分頁修改。</p><div class="row"><button type="button" id="dtx">略過</button><button class="pri" type="submit">確定</button></div></form>
+ <form class="box" id="dtf"><b>這張 X 光的拍攝日期</b><label class="dpick"><span id="dtl">點這裡選日期</span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="dti" aria-label="X 光拍攝日期"></label><p class="note">之後也可以在「儲存」分頁修改。</p><div class="row"><button type="button" id="dtx">略過</button><button class="pri" type="submit">確定</button></div></form>
 </div>
 <div id="dlg" hidden>
  <div class="box">
@@ -593,6 +596,7 @@ function end(e){
  pointers.delete(e.pointerId);
  if(pinch){if(pointers.size<2)pinch=null;return}
  if(drag&&drag.create){const l=S.lines[drag.li],t=T(V),a=t(l.a),b=t(l.b);if(Math.hypot(a.x-b.x,a.y-b.y)<12){pending=drag.li;sel=null}}
+ if(drag&&drag.k==='cadd'&&!drag.moved&&tab==='cmp'){const i=drag.si;drag=null;addSlot(i);return}
  if(drag&&drag.k==='labtap'&&!drag.moved&&tab==='lab'){
   sel=null;S.next=null;
  }
@@ -614,7 +618,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 
 /* ---------- ui ---------- */
 let hintT=0;
-function hint(t){$('hint').textContent=t;$('hint').style.display='';clearTimeout(hintT)}
+let hintMsg='';function hint(t){hintMsg=t;const n=$('hint');n.textContent=t;n.hidden=false;n.style.display='';clearTimeout(hintT);hintT=setTimeout(()=>{hintMsg='';n.hidden=true},2500)}
 function ui(){
  const ps=pairs();
  $('res').innerHTML=ps.map((p,i)=>`<div style="border-color:${COL[i%COL.length]}"><small>${esc(labelName(i))}</small>${p.deg.toFixed(1)}°</div>`).join('');
@@ -623,9 +627,9 @@ function ui(){
  const h=locked?'已鎖定：只能縮放與移動畫面':geo?(geo.mode==='crop'?'拖曳白框的角裁切，拖框內移動':'拖曳四個藍點做梯形微調'):!src?'請按右上角「上傳影像」':demo&&!hist.length?'這是示範影像，可直接試拖曳端點，或上傳自己的 X 光':
   panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?(pinIdx()>=0?'壓住夾子尾端拖曳，讓針尖對準椎體':'先在下方選一個椎節'):tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
  $('res').style.display=geo?'none':'';$('lk').style.display=geo||tab==='cmp'?'none':'';renderSlots();
- const hn=$('hint'),np=ps.length>0;hn.textContent=h;
- hn.hidden=geo||tab==='cmp'?true:locked?!!drag:!!drag||!!pinch||(np&&pending===null&&tab==='cobb'&&!panOn)||(np&&(tab==='img'||tab==='out')&&!panOn)||(tab==='dist'&&!calMode&&!!S.plumb&&np);
- hn.style.top=np?Math.max(64,$('res').offsetHeight+20)+'px':'';
+ const hn=$('hint'),np=ps.length>0;
+ if(!hintMsg)hn.hidden=true;
+ hn.style.top='64px';
  $('undo').disabled=$('undo2').disabled=!hist.length;$('redo').disabled=!fut.length;
  $('del').disabled=$('del2').disabled=!sel||locked;$('clrl').disabled=$('clrb').disabled=locked;
  $('lock').classList.toggle('on',locked);$('lock').setAttribute('aria-pressed',locked);$('lock').lastChild.textContent=locked?'已鎖定':'鎖定';
@@ -886,11 +890,13 @@ function cmpAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j]
 function czoom(si,f,px,py){const v=CV[si];const s=Math.max(CF[si]*0.5,Math.min(v.s*f,CF[si]*20));v.x=px-(px-v.x)*s/v.s;v.y=py-(py-v.y)*s/v.s;v.s=s;draw()}
 function cmpDown(p){
  if(pointers.size===2){if(!cLock&&drag&&drag.k==='cpan'){const [a,b]=[...pointers.values()];pinch={si:drag.si,d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...CV[drag.si]}}}drag=null;return}
- if(pointers.size>2||cLock)return;const si=cmpAt(p);drag=si>=0?{k:'cpan',si,sx:p.x,sy:p.y,v:{...CV[si]}}:null;
+ if(pointers.size>2)return;const es=cmpSlotAt(p),eo=es>=0?slotGet(es):null;if(es>=0&&(!eo||!eo.src)){drag={k:'cadd',si:es,sx:p.x,sy:p.y,moved:false};return}
+ if(cLock)return;const si=cmpAt(p);drag=si>=0?{k:'cpan',si,sx:p.x,sy:p.y,v:{...CV[si]}}:null;
 }
 function cmpMove(p){
  if(pinch&&pointers.size===2&&pinch.si!=null){const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},v=pinch.v,si=pinch.si;
   const s=Math.max(CF[si]*0.5,Math.min(v.s*d/pinch.d,CF[si]*20));CV[si]={s,x:m.x-(pinch.m.x-v.x)*s/v.s,y:m.y-(pinch.m.y-v.y)*s/v.s};draw();return}
+ if(drag&&drag.k==='cadd'){if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>10)drag.moved=true;return}
  if(drag&&drag.k==='cpan'){CV[drag.si]={...drag.v,x:drag.v.x+p.x-drag.sx,y:drag.v.y+p.y-drag.sy};draw()}
 }
 function pill(g,x,y,t,fs){g.font=`700 ${fs}px "Noto Sans TC",sans-serif`;const w=g.measureText(t).width+fs*1.2,h=fs*1.7;g.fillStyle='rgba(22,25,30,.9)';g.beginPath();g.roundRect(x,y,w,h,h/2);g.fill();g.fillStyle='#fff';g.textBaseline='middle';g.fillText(t,x+fs*.6,y+h/2+1)}
@@ -972,11 +978,13 @@ $('updb').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'
 $('updq').onclick=()=>$('upd').hidden=true;
 $('upd').addEventListener('click',e=>{if(e.target.id==='upd')$('upd').hidden=true});
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';const t=upTarget==null?cur:upTarget;upTarget=null;if(!f)return;if(t!==cur){if(tab==='cmp')setTab('cobb');switchSlot(t)}else if(tab==='cmp')setTab('cobb');loadFile(f)};
-function askDate(){$('dti').value=xd||'';$('dtd').hidden=false}
+function dtLabel(){const v=$('dti').value;$('dtl').textContent=v?fmtD(v):'點這裡選日期';$('dti').parentNode.classList.toggle('empty',!v)}
+$('dti').addEventListener('input',dtLabel);$('dti').addEventListener('change',dtLabel);
+$('dti').addEventListener('click',e=>{try{e.target.showPicker()}catch(_){}});
+function askDate(){$('dti').value=xd||'';dtLabel();$('dtd').hidden=false}
 $('dtf').addEventListener('submit',e=>{e.preventDefault();xd=$('dti').value;$('xdate').value=xd;$('dtd').hidden=true;ui()});
 $('dtx').onclick=()=>$('dtd').hidden=true;
 function cmpSlotAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return o[j]}return -1}
-cv.addEventListener('click',e=>{if(tab!=='cmp')return;const si=cmpSlotAt(pos(e)),s=si>=0?slotGet(si):null;if(si>=0&&(!s||!s.src))addSlot(si)});
 $('cmpt').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addSlot(+b.dataset.add)});
 
 /* ---------- start ---------- */
