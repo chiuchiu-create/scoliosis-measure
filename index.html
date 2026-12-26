@@ -273,7 +273,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-26</p>
+   <p class="note" id="ver">版本 2026.12.26-27</p>
   </div>
  </aside>
 </main>
@@ -743,7 +743,7 @@ function buildExport(){
  lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,fs*.9+i*fs*1.6)});
  g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,hh-fs*1.25);
  const sv=sel,pv0=pending;sel=null;pending=null;exRec=[];g.save();g.beginPath();g.rect(0,hh,w,h);g.clip();annot(g,p=>({x:p.x,y:p.y+hh}),k);g.restore();
- const rects=exRec;exRec=null;sel=sv;pending=pv0;return{c,rects};
+ const rects=tagR(exRec,1);exRec=null;sel=sv;pending=pv0;return{c,rects};
 }
 function showOut(c){
  c.toBlob(b=>{
@@ -753,24 +753,25 @@ function showOut(c){
  },'image/jpeg',0.92);
 }
 /* ---------- export preview ---------- */
+function tagR(rs,u){const P=pairs();return rs.map(r=>({...r,u,o:r.k==='lb'?S.labels[r.i]:(P[r.i]||{}).l1}))}
 let prev=null,exRec=null,PV={s:1,x:0,y:0},PF=1;
-function prevRender(){const r=buildExport();prev.c=r.c;prev.rects=r.rects;prev.dirty=false}
+function prevRender(){const r=prev.cmp?buildCmp():buildExport();prev.c=r.c;prev.rects=r.rects;prev.dirty=false}
 function fitPrev(){if(!prev||!prev.c)return;const c=prev.c;PF=Math.min(W/c.width,H/c.height)*0.96;PV={s:PF,x:(W-c.width*PF)/2,y:(H-c.height*PF)/2};draw()}
 function pzoom(f,px,py){const s=Math.max(PF*0.6,Math.min(PV.s*f,PF*10));PV.x=px-(px-PV.x)*s/PV.s;PV.y=py-(py-PV.y)*s/PV.s;PV.s=s;draw()}
 function prevSync(){$('pls').value=S.ls||1;$('pas').value=S.as||1;$('opls').textContent=Math.round((S.ls||1)*100)+'%';$('opas').textContent=Math.round((S.as||1)*100)+'%'}
-function prevStart(){
- if(!src)return;if(pending!==null){S.lines.splice(pending,1);hist.pop();pending=null}
- sel=null;locked=false;prev={dirty:true,c:null,rects:[]};prevRender();
+function prevStart(cm){
+ if(!src)return;if(cm&&!cmpData())return;if(pending!==null){S.lines.splice(pending,1);hist.pop();pending=null}
+ sel=null;locked=false;prev={dirty:true,c:null,rects:[],cmp:!!cm};prevRender();
  document.querySelector('nav').hidden=true;document.querySelectorAll('aside .pane').forEach(p=>p.hidden=true);$('p-prev').hidden=false;
  prevSync();fitPrev();ui();
 }
-function prevEnd(){prev=null;document.querySelector('nav').hidden=false;$('p-prev').hidden=true;setTab('out');fit()}
+function prevEnd(){const cm=prev&&prev.cmp;prev=null;document.querySelector('nav').hidden=false;$('p-prev').hidden=true;setTab(cm?'cmp':'out');if(!cm)fit()}
 function prevDown(p,touch){
  if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...PV}};drag=null;return}
  if(pointers.size>2)return;
  const q={x:(p.x-PV.x)/PV.s,y:(p.y-PV.y)/PV.s},pd=(touch?14:6)/PV.s;
  const r=[...prev.rects].reverse().find(r=>q.x>=r.x-pd&&q.x<=r.x+r.w+pd&&q.y>=r.y-pd&&q.y<=r.y+r.h+pd);
- if(r){const o=r.k==='lb'?S.labels[r.i]:(pairs()[r.i]||{}).l1;if(o){push();drag={k:'pv',o,sq:q,ox:o.ox||0,oy:o.oy||0};return}}
+ if(r){const o=r.o;if(o){push();drag={k:'pv',o,u:r.u||1,sq:q,ox:o.ox||0,oy:o.oy||0};return}}
  drag={k:'pvpan',sx:p.x,sy:p.y,v:{...PV}};
 }
 function prevMove(p){
@@ -778,15 +779,16 @@ function prevMove(p){
   const s=Math.max(PF*0.6,Math.min(v.s*d/pinch.d,PF*10));PV={s,x:m.x-(pinch.m.x-v.x)*s/v.s,y:m.y-(pinch.m.y-v.y)*s/v.s};draw();return}
  if(!drag)return;
  if(drag.k==='pvpan'){PV.x=drag.v.x+p.x-drag.sx;PV.y=drag.v.y+p.y-drag.sy;draw();return}
- if(drag.k==='pv'){const q={x:(p.x-PV.x)/PV.s,y:(p.y-PV.y)/PV.s};drag.o.ox=drag.ox+q.x-drag.sq.x;drag.o.oy=drag.oy+q.y-drag.sq.y;prev.dirty=true;draw()}
+ if(drag.k==='pv'){const q={x:(p.x-PV.x)/PV.s,y:(p.y-PV.y)/PV.s};drag.o.ox=drag.ox+(q.x-drag.sq.x)/drag.u;drag.o.oy=drag.oy+(q.y-drag.sq.y)/drag.u;prev.dirty=true;draw()}
 }
 function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
-$('save').onclick=prevStart;
+$('save').onclick=()=>prevStart();
 $('pvq').onclick=prevEnd;
-$('pvok').onclick=()=>{if(!prev)return;if(prev.dirty)prevRender();outName='Cobb';showOut(prev.c)};
-$('pls').addEventListener('input',e=>{S.ls=+e.target.value;prevSync();if(prev){prev.dirty=true;draw()}});
-$('pas').addEventListener('input',e=>{S.as=+e.target.value;prevSync();if(prev){prev.dirty=true;draw()}});
-$('pvrst').onclick=()=>{push();for(const o of[...S.labels,...S.lines]){delete o.ox;delete o.oy}if(prev){prev.dirty=true;draw()}};
+$('pvok').onclick=()=>{if(!prev)return;if(prev.dirty)prevRender();outName=prev.cmp?'Compare':'Cobb';showOut(prev.c)};
+const eachS=fn=>{if(prev&&prev.cmp)[0,1].forEach(i=>withSlot(i,fn));else fn()};
+$('pls').addEventListener('input',e=>{eachS(()=>{S.ls=+e.target.value});prevSync();if(prev){prev.dirty=true;draw()}});
+$('pas').addEventListener('input',e=>{eachS(()=>{S.as=+e.target.value});prevSync();if(prev){prev.dirty=true;draw()}});
+$('pvrst').onclick=()=>{push();eachS(()=>{for(const o of[...S.labels,...S.lines]){delete o.ox;delete o.oy}});if(prev){prev.dirty=true;draw()}};
 $('dclose').onclick=()=>$('dlg').hidden=true;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').hidden=true});
 $('dl').onclick=async()=>{
@@ -980,7 +982,7 @@ function drawGrid(R){
   for(let k=-ny;k<=ny;k++)line(r.x,cy+k*st,r.x+r.w,cy+k*st,k%4===0);
   ctx.restore()}
 }
-function cmpBtns(){$('cbt').hidden=tab!=='cmp';$('cgrid').classList.toggle('on',cGrid);$('cgrid').setAttribute('aria-pressed',cGrid);$('clock').classList.toggle('on',cLock);$('clock').setAttribute('aria-pressed',cLock);$('clock').lastChild.textContent=cLock?'已鎖定':'鎖定'}
+function cmpBtns(){$('cbt').hidden=tab!=='cmp'||!!prev;$('cgrid').classList.toggle('on',cGrid);$('cgrid').setAttribute('aria-pressed',cGrid);$('clock').classList.toggle('on',cLock);$('clock').setAttribute('aria-pressed',cLock);$('clock').lastChild.textContent=cLock?'已鎖定':'鎖定'}
 $('cgrid').onclick=()=>{cGrid=!cGrid;cmpBtns();draw()};
 $('clock').onclick=()=>{cLock=!cLock;drag=null;pinch=null;cmpBtns()};
 function cmpData(){
@@ -1005,8 +1007,8 @@ function cmpUI(){
  h+='</table>'+(d.gap?`<p class="note" style="margin-top:8px">${d.gap}</p>`:'');
  $('cmpt').innerHTML=h;
 }
-function exportCmp(){
- const d=cmpData();if(!d)return;const ss=d.o.map(slotGet);
+function buildCmp(){
+ const d=cmpData();if(!d)return null;let rects=[];const ss=d.o.map(slotGet);
  const Ht=Math.min(1800,Math.max(...ss.map(s=>s.src.height))),sc=ss.map(s=>Ht/s.src.height),ws=ss.map((s,j)=>Math.round(s.src.width*sc[j]));
  const gp=Math.round(Ht*.02),Wt=ws[0]+ws[1]+gp,fs=Math.max(20,Wt/48),th=Math.round(fs*3.4);
  const iv=id=>$(id).value.trim(),bd=iv('bday'),fd=x=>x?x.replace(/-/g,'/'):'';
@@ -1023,12 +1025,12 @@ function exportCmp(){
  g.fillStyle='#fff';g.textBaseline='top';lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,fs*.9+i*fs*1.6)});
  g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,fh-fs*1.25);
  g.fillStyle='#2a3039';g.fillRect(0,fh-2,Wt,2);
- let ox=0;d.o.forEach((si,j)=>{let sxd='';withSlot(si,()=>{sxd=xd;const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,top,ws[j],Ht);const k=sc[j],x0=ox;g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();annot(g,p=>({x:x0+p.x*k,y:top+p.y*k}),Math.max(ws[j],Ht)/900);g.restore();sel=sv;pending=pv2});
+ let ox=0;d.o.forEach((si,j)=>{let sxd='';withSlot(si,()=>{sxd=xd;const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,top,ws[j],Ht);const k=sc[j],x0=ox;g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();exRec=[];clipL=x0;annot(g,p=>({x:x0+p.x*k,y:top+p.y*k}),Math.max(ws[j],Ht)/900);rects=rects.concat(tagR(exRec,k));exRec=null;clipL=0;g.restore();sel=sv;pending=pv2});
   const ag=ageStr(bd,sxd);g.fillStyle='#fff';g.font=`700 ${fs*1.25}px "Noto Sans TC",sans-serif`;g.textBaseline='middle';g.textAlign='center';g.fillText(d.names[j],ox+ws[j]/2,fh+th*(ag?.36:.5));
   if(ag){g.fillStyle='#b8c0c9';g.font=`${fs*.9}px "Noto Sans TC",sans-serif`;g.fillText(ag,ox+ws[j]/2,fh+th*.74)}g.textAlign='left';ox+=ws[j]+gp});
- outName='Compare';showOut(c);
+ return{c,rects};
 }
-$('csave').onclick=exportCmp;
+$('csave').onclick=()=>prevStart(1);
 let lastPt=null;document.addEventListener('pointerdown',e=>{lastPt=[e.clientX,e.clientY]},true);
 function openFile(){const f=$('file');if(lastPt){f.style.left=Math.max(0,lastPt[0]-1)+'px';f.style.top=Math.max(0,lastPt[1]-1)+'px'}f.click()}
 function addSlot(i){upTarget=i;openFile()}
