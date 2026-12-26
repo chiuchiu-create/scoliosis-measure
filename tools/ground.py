@@ -21,15 +21,15 @@ def tree(im, cx, by, h):
         for k in range(7,-1,-1):
             x=cx-hw+2*hw*k/7; pts.append((x,y+ (4 if k%2 else 0)*h/150))
         pts+= [(cx-hw,y)]
-        d.polygon([(P(a),P(b)) for a,b in pts],fill=(36,122,72,255))
-        d.polygon([(P(cx),P(y-th)),(P(cx+hw),P(y)),(P(cx+hw*.15),P(y+3))],fill=(26,96,56,255))
+        d.polygon([(P(a),P(b)) for a,b in pts],fill=(104,152,112,255))
+        d.polygon([(P(cx),P(y-th)),(P(cx+hw),P(y)),(P(cx+hw*.15),P(y+3))],fill=(82,128,92,255))
         # snow on tier edge
         for k in range(8):
             x=cx-hw*.92+2*hw*.92*k/7
             d.ellipse([P(x-h*.035),P(y-h*.02),P(x+h*.035),P(y+h*.028)],fill=(250,252,255,255))
     # garland of lights
     random=__import__('random');random.seed(7)
-    cols=[(230,52,60),(250,200,60),(80,150,230),(250,250,250)]
+    cols=[(204,74,76),(230,190,100),(112,150,176),(250,246,236)]
     for i,(y,hw,th) in enumerate(tiers):
         for k in range(4):
             t=(k+.5)/4; yy=y-th*.35+th*.15*math.sin(k)
@@ -43,7 +43,7 @@ def tree(im, cx, by, h):
     for k in range(10):
         a=-math.pi/2+k*math.pi/5; rr=R if k%2==0 else R*.45
         pts.append((P(sx+rr*math.cos(a)),P(sy+rr*math.sin(a))))
-    d.polygon(pts,fill=(255,206,60,255),outline=(220,160,30,255))
+    d.polygon(pts,fill=(232,192,100,255),outline=(206,160,70,255))
     im.alpha_composite(lay)
 
 def arm(cx,by,h,s):
@@ -69,19 +69,19 @@ def snowman(im, cx, by, h):
     for k in range(3):
         y=yb-rb*.55+k*rb*.42; d.ellipse([P(cx-2.6),P(y-2.6),P(cx+2.6),P(y+2.6)],fill=(50,56,66,255))
     # scarf
-    d.rounded_rectangle([P(cx-rh*.95),P(yh+rh*.6),P(cx+rh*.95),P(yh+rh*1.05)],P(5),fill=(214,40,50,255))
-    d.polygon([(P(cx+rh*.3),P(yh+rh*.9)),(P(cx+rh*.75),P(yh+rh*.9)),(P(cx+rh*.85),P(yh+rh*1.9)),(P(cx+rh*.42),P(yh+rh*1.85))],fill=(190,28,38,255))
+    d.rounded_rectangle([P(cx-rh*.95),P(yh+rh*.6),P(cx+rh*.95),P(yh+rh*1.05)],P(5),fill=(196,72,70,255))
+    d.polygon([(P(cx+rh*.3),P(yh+rh*.9)),(P(cx+rh*.75),P(yh+rh*.9)),(P(cx+rh*.85),P(yh+rh*1.9)),(P(cx+rh*.42),P(yh+rh*1.85))],fill=(168,58,58,255))
     for k in range(3):
-        x=cx+rh*.48+k*rh*.12;d.line([P(x),P(yh+rh*1.86),P(x),P(yh+rh*2.02)],fill=(190,28,38,255),width=int(P(1.6)))
+        x=cx+rh*.48+k*rh*.12;d.line([P(x),P(yh+rh*1.86),P(x),P(yh+rh*2.02)],fill=(168,58,58,255),width=int(P(1.6)))
     # face
     for s in(-1,1):
         d.ellipse([P(cx+s*rh*.36-3),P(yh-rh*.22-3.4),P(cx+s*rh*.36+3),P(yh-rh*.22+3.4)],fill=(40,44,52,255))
-        d.ellipse([P(cx+s*rh*.58-5),P(yh+rh*.12-3),P(cx+s*rh*.58+5),P(yh+rh*.12+3)],fill=(246,150,160,200))
-    d.polygon([(P(cx-2),P(yh-rh*.06)),(P(cx+2),P(yh+rh*.12)),(P(cx+rh*.62),P(yh+rh*.08))],fill=(246,132,40,255))
+        d.ellipse([P(cx+s*rh*.58-5),P(yh+rh*.12-3),P(cx+s*rh*.58+5),P(yh+rh*.12+3)],fill=(236,160,160,200))
+    d.polygon([(P(cx-2),P(yh-rh*.06)),(P(cx+2),P(yh+rh*.12)),(P(cx+rh*.62),P(yh+rh*.08))],fill=(232,140,70,255))
     d.arc([P(cx-rh*.28),P(yh+rh*.05),P(cx+rh*.28),P(yh+rh*.42)],20,160,fill=(60,60,70,255),width=int(P(1.6)))
     # knit beanie with pompom
     hy=yh-rh*.72
-    d.chord([P(cx-rh*.9),P(hy-rh*.85),P(cx+rh*.9),P(hy+rh*.75)],180,360,fill=(214,46,52,255))
+    d.chord([P(cx-rh*.9),P(hy-rh*.85),P(cx+rh*.9),P(hy+rh*.75)],180,360,fill=(196,72,70,255))
     d.rounded_rectangle([P(cx-rh*.98),P(hy-rh*.08),P(cx+rh*.98),P(hy+rh*.26)],P(6),fill=(252,252,252,255))
     d.ellipse([P(cx-rh*.2),P(hy-rh*1.0),P(cx+rh*.2),P(hy-rh*.6)],fill=(252,252,252,255))
     im.alpha_composite(lay)
