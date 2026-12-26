@@ -64,6 +64,22 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 .meas span{color:var(--mute);font-size:14px}
 .meas b{font-size:21px;line-height:1.1;min-width:3.4em}
 .empty{color:var(--mute);font-size:14px;margin:0}
+#res{display:none!important}
+#splash{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .4s}
+#splash.out{opacity:0;pointer-events:none}
+.sp-row{display:flex;align-items:center;gap:clamp(24px,7vw,56px)}
+.sp-row>*{width:clamp(120px,32vw,170px);height:clamp(120px,32vw,170px);display:block}
+.sp-b{object-fit:contain;animation:spf .6s .15s both}
+.sp-a{animation:spf .4s both}
+.sp-a .v{fill:#c9d3da;animation:spo .3s both}
+@keyframes spo{from{opacity:0}to{opacity:1}}
+.sp-a line{stroke-width:3;stroke-linecap:round;stroke-dasharray:80;stroke-dashoffset:80;animation:spl .45s forwards}
+.sp-a .l1{animation-delay:.7s}.sp-a .l2{animation-delay:.95s}
+.sp-a .dg{fill:#fff;font:700 17px "Noto Sans TC",sans-serif;opacity:0;animation:spo .35s 1.3s forwards}
+.sp-name{margin:0;color:#333;font-size:19px;font-weight:700;letter-spacing:.1em;animation:spf .5s .4s both}
+.sp-ver{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));margin:0;color:#8a9199;font-size:13px}
+@keyframes spf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spl{to{stroke-dashoffset:0}}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:15px}
 .sw input{width:22px;height:22px;accent-color:var(--acc)}
 .sl{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:15px}
@@ -107,6 +123,11 @@ textarea{resize:vertical;min-height:70px;font:inherit}
 </style>
 </head>
 <body>
+<div id="splash">
+ <div class="sp-row"><svg class="sp-a" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="30" fill="#16191e"/><g transform="rotate(-29.6 66.0 20.0)"><rect class="v" style="animation-delay:0.00s" x="54.0" y="15.0" width="24" height="10" rx="3"/></g><g transform="rotate(-27.7 73.7 33.8)"><rect class="v" style="animation-delay:0.06s" x="61.7" y="28.8" width="24" height="10" rx="3"/></g><g transform="rotate(-21.9 80.1 47.6)"><rect class="v" style="animation-delay:0.12s" x="68.1" y="42.6" width="24" height="10" rx="3"/></g><g transform="rotate(-12.3 84.5 61.4)"><rect class="v" style="animation-delay:0.18s" x="72.5" y="56.4" width="24" height="10" rx="3"/></g><g transform="rotate(-0.0 86.0 75.2)"><rect class="v" style="animation-delay:0.24s" x="74.0" y="70.2" width="24" height="10" rx="3"/></g><g transform="rotate(12.3 84.5 89.0)"><rect class="v" style="animation-delay:0.30s" x="72.5" y="84.0" width="24" height="10" rx="3"/></g><g transform="rotate(21.9 80.1 102.8)"><rect class="v" style="animation-delay:0.36s" x="68.1" y="97.8" width="24" height="10" rx="3"/></g><g transform="rotate(27.7 73.7 116.6)"><rect class="v" style="animation-delay:0.42s" x="61.7" y="111.6" width="24" height="10" rx="3"/></g><g transform="rotate(29.6 66.0 130.4)"><rect class="v" style="animation-delay:0.48s" x="54.0" y="125.4" width="24" height="10" rx="3"/></g><line class="l1" x1="44.6" y1="45.2" x2="108.3" y2="11.7" stroke="#6fcfd6"/><line class="l2" x1="44.6" y1="105.2" x2="108.3" y2="138.7" stroke="#ee8a8f"/><text class="dg" x="10" y="80">25°</text></svg><img class="sp-b" src="icons/logo.jpg" alt="勁好物理治療所"></div>
+ <p class="sp-name">脊椎側彎量測</p>
+ <p class="sp-ver" id="spv"></p>
+</div>
 <div class="app">
 <header>
  <svg class="i" viewBox="0 0 24 24" style="color:var(--acc)"><path d="M12 2c-2 3 2 5 0 8s2 5 0 8-1 4 0 4"/><path d="M8 5h8M7 9.5h9M8 14h8M8.5 18.5h7"/></svg>
@@ -199,7 +220,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-7</p>
+   <p class="note" id="ver">版本 2026.12.26-8</p>
   </div>
  </aside>
 </main>
@@ -630,7 +651,7 @@ async function exportImg(){
  const fd=x=>x?x.replace(/-/g,'/'):'',iv=id=>$(id).value.trim();
  const i1=[iv('pname')&&'個案：'+iv('pname'),iv('xdate')&&'X 光日期：'+fd(iv('xdate'))].filter(Boolean).join('　　'),i2=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');
  if(i1)lines.push(i1);if(i2)lines.push(i2);
- if(S.plumb&&S.labels.length)lines.push('距垂直線　'+[...S.labels].sort((a,b)=>a.y-b.y).map(b=>b.t+' '+dstr(b,true)).join('　'));
+ if(S.plumb&&S.labels.some(b=>!b.nd))lines.push('距垂直線　'+[...S.labels].filter(b=>!b.nd).sort((a,b)=>a.y-b.y).map(b=>b.t+' '+dstr(b,true)).join('　'));
  const d=new Date();if($('stamp').checked)lines.push(`量測日期 ${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`);
  if(S.memo.trim())lines.push(...S.memo.trim().split('\n'));
  const fs=Math.max(18,w/40),fh=(lines.length+1)*fs*1.6+fs;
@@ -749,13 +770,13 @@ $('gcancel').onclick=geoEnd;$('gok').onclick=geoApply;$('geo').onclick=geoStart;
 /* ---------- plumb line & distance ---------- */
 const PC='#f5b041';
 const cmpp=()=>{if(!S.calL)return null;const d=Math.hypot(S.calL.a.x-S.calL.b.x,S.calL.a.y-S.calL.b.y);return d>2&&S.calLen>0?S.calLen/d:null};
-function dstr(b,force){if(!S.plumb||(!S.showD&&!force))return'';const px=Math.abs(b.x-S.plumb.x),c=cmpp();return c?(px*c).toFixed(2)+' cm':Math.round(px)+' px'}
+function dstr(b,force){if(!S.plumb||(!force&&(!S.showD||b.nd)))return'';const px=Math.abs(b.x-S.plumb.x),c=cmpp();return c?(px*c).toFixed(2)+' cm':Math.round(px)+' px'}
 function plAt(n){const b=S.labels.find(l=>l.t===n);push();S.plumb=b?{x:b.x,y:b.y}:{x:src.width/2,y:src.height/2};ui();if(!b)hint('尚未標示 '+n+'，先放在影像中央')}
 function distUI(){
  $('pl').checked=!!S.plumb;
  const ls=[...S.labels].sort((a,b)=>a.y-b.y);
  $('dlist').innerHTML=!S.plumb?'<p class="empty">打開垂直線後，這裡會列出每個椎節標籤到垂直線的水平距離</p>':!ls.length?'<p class="empty">到「椎節」分頁點椎體，就會顯示距離</p>':
-  ls.map(b=>`<div class="meas"><span>${esc(b.t)}　${b.x<S.plumb.x?'偏左':'偏右'}</span><b style="color:${PC};font-size:22px">${dstr(b,true)}</b></div>`).join('');
+  ls.map(b=>`<label class="meas" style="gap:10px;align-items:center"><input type="checkbox" data-t="${esc(b.t)}" ${b.nd?'':'checked'} style="width:22px;height:22px;accent-color:var(--acc);flex:none"><span style="flex:1">${esc(b.t)}　${b.x<S.plumb.x?'偏左':'偏右'}</span><b style="color:${PC};font-size:22px;${b.nd?'opacity:.35':''}">${dstr(b,true)}</b></label>`).join('')+'<p class="note" style="margin:6px 0 0">打勾的椎節才會在圖上顯示距離</p>';
  const c=cmpp();$('calInfo').textContent=c?`已設定：1 cm ≈ ${(1/c).toFixed(1)} 像素`:'尚未設定：距離先以像素顯示。按上方按鈕，在 X 光旁的尺上拖出一段長度（例如 10 cm）。';
  $('calb').classList.toggle('on',calMode);$('calb').textContent=calMode?'完成':'在尺上畫比例線';
 }
@@ -763,6 +784,7 @@ $('pl').onchange=e=>{push();S.plumb=e.target.checked?(S.labels.find(l=>l.t==='S1
 $('pw').addEventListener('input',e=>{S.pw=+e.target.value;$('opw').textContent=S.pw;draw()});
 $('plS1').onclick=()=>plAt('S1');$('plC7').onclick=()=>plAt('C7');
 $('showD').onchange=e=>{S.showD=e.target.checked;ui()};
+$('dlist').addEventListener('change',e=>{const t=e.target.dataset.t;const b=t!=null&&S.labels.find(l=>l.t===t);if(!b)return;push();b.nd=!e.target.checked;if(!b.nd)delete b.nd;ui()});
 $('calb').onclick=()=>{calMode=!calMode;ui()};
 $('calLen').addEventListener('input',e=>{S.calLen=+e.target.value||0;ui()});
 $('cuse').onclick=()=>{const v=$('ctext').value.trim();if(v)pick(v)};
@@ -775,5 +797,6 @@ setSource(dm.c,true);syncAdj();ui();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>(()=>{const sp=document.getElementById('splash');if(!sp)return;document.getElementById('spv').textContent=(document.getElementById('ver')||{}).textContent||'';const go=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),450)};setTimeout(go,2000);sp.addEventListener('click',go)})()</script>
 </body>
 </html>
