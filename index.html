@@ -28,7 +28,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 button.on{background:var(--ink);color:#111;border-color:var(--ink)}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:env(safe-area-inset-top,0px)}
+.app{position:fixed;inset:0;background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:env(safe-area-inset-top,0px)}
 header{display:flex;align-items:center;gap:10px;padding:6px max(12px,env(safe-area-inset-left,0px)) 6px max(12px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
 header h1{font-size:18px;margin:0;font-weight:700;white-space:nowrap}
 header .sp{flex:1}
@@ -96,7 +96,7 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 .meas b{font-size:21px;line-height:1.1;min-width:3.4em}
 .empty{color:var(--mute);font-size:14px;margin:0}
 #res{display:none!important}
-#splash{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .5s}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(#fff,#fff) no-repeat 0 env(safe-area-inset-top,0px)/100% 100%,#16191e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .5s}
 #splash.out{opacity:0;pointer-events:none}
 #splash::before{content:'';position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#16191e;z-index:3}
 .sp-row{display:flex;align-items:center;gap:clamp(24px,7vw,56px)}
@@ -114,7 +114,7 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 @keyframes spl{to{stroke-dashoffset:0}}
 .sp-a{overflow:visible}
 #splash:not(.xmas) .hat{display:none}
-#splash.xmas{background:linear-gradient(#5aa9e3,#c3e5f8 75%)}
+#splash.xmas{background:linear-gradient(#5aa9e3,#c3e5f8 75%) no-repeat 0 env(safe-area-inset-top,0px)/100% 100%,#16191e}
 #splash.xmas .sp-b{filter:drop-shadow(0 4px 10px rgba(20,50,90,.15))}
 #splash.xmas .sp-ver{color:#4f6476;z-index:2;bottom:calc(min(37vw,240px) + 6px)}
 .sp-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -293,7 +293,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-43</p>
+   <p class="note" id="ver">版本 2026.12.26-44</p>
   </div>
  </aside>
 </main>
