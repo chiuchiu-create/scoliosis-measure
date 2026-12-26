@@ -98,6 +98,7 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 #res{display:none!important}
 #splash{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .5s}
 #splash.out{opacity:0;pointer-events:none}
+#splash::before{content:'';position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#16191e;z-index:3}
 .sp-row{display:flex;align-items:center;gap:clamp(24px,7vw,56px)}
 .sp-row>*{width:clamp(120px,32vw,170px);height:clamp(120px,32vw,170px);display:block}
 .sp-b{object-fit:contain;animation:spo 1.6s .5s both}
@@ -292,7 +293,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-41</p>
+   <p class="note" id="ver">版本 2026.12.26-42</p>
   </div>
  </aside>
 </main>
