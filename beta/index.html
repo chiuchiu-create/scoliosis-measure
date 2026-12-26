@@ -32,7 +32,7 @@ header{display:flex;align-items:center;gap:10px;padding:6px max(12px,env(safe-ar
 header h1{font-size:18px;margin:0;font-weight:700;white-space:nowrap}
 header .sp{flex:1}
 header .up{border:0;background:var(--acc);color:#fff;border-radius:10px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;white-space:nowrap}
-#file{position:absolute;width:1px;height:1px;opacity:0}
+#file{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 #stage{position:relative;background:#000;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -272,7 +272,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-22 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-24 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -1027,11 +1027,13 @@ function exportCmp(){
  outName='Compare';showOut(c);
 }
 $('csave').onclick=exportCmp;
-function addSlot(i){upTarget=i;$('file').click()}
+let lastPt=null;document.addEventListener('pointerdown',e=>{lastPt=[e.clientX,e.clientY]},true);
+function openFile(){const f=$('file');if(lastPt){f.style.left=Math.max(0,lastPt[0]-1)+'px';f.style.top=Math.max(0,lastPt[1]-1)+'px'}f.click()}
+function addSlot(i){upTarget=i;openFile()}
 let upTarget=null;
-function pickFor(i){upTarget=i;$('upd').hidden=true;$('file').click()}
+function pickFor(i){upTarget=i;$('upd').hidden=true;openFile()}
 $('upb').onclick=()=>{
- if(!src||demo){upTarget=cur;$('file').click();return}
+ if(!src||demo){upTarget=cur;openFile();return}
  const ot=1-cur,o=slotGet(ot),hasO=o&&o.src;
  $('updb').innerHTML=`<button class="pri" data-t="${ot}">${hasO?'取代另一張（'+esc(slotName(ot))+'）':'加入第 '+(ot+1)+' 張來比較'}</button><button data-t="${cur}">取代目前這張${xd?'（'+esc(fmtD(xd))+'）':''}</button>`;
  $('upd').hidden=false;
