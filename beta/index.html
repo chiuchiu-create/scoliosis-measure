@@ -244,7 +244,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-15 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-16 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -873,7 +873,9 @@ function paintCmp(){
  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const R=cmpRects(),o=order();
  o.forEach((si,j)=>{const r=R[j],s=slotGet(si);ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
   if(s&&s.src&&CV[si])withSlot(si,()=>{const v=CV[si],sv=sel,pv2=pending;sel=null;pending=null;ctx.save();ctx.translate(v.x,v.y);ctx.scale(v.s,v.s);ctx.imageSmoothingQuality='high';ctx.drawImage(proc,0,0);ctx.restore();annot(ctx,T(v),1,v);sel=sv;pending=pv2});
-  else{ctx.fillStyle='#8a9199';ctx.font='15px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('尚無影像：點左上角「＋ 第 '+(si+1)+' 張」再上傳',r.x+r.w/2,r.y+r.h/2);ctx.textAlign='left'}
+  else{const cx=r.x+r.w/2,cy=r.y+r.h/2;ctx.strokeStyle='#3a414b';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.roundRect(r.x+14,r.y+44,r.w-28,r.h-58,14);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='#ff5a5f';ctx.beginPath();ctx.arc(cx,cy-22,24,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-10,cy-22);ctx.lineTo(cx+10,cy-22);ctx.moveTo(cx,cy-32);ctx.lineTo(cx,cy-12);ctx.stroke();
+   ctx.fillStyle='#eef1f4';ctx.font='700 16px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('點這裡',cx,cy+20);ctx.fillText('加入第 '+(si+1)+' 張',cx,cy+42);ctx.textAlign='left'}
   pill(ctx,r.x+8,r.y+6,slotName(si),14);ctx.restore()});
  ctx.fillStyle='#2a3039';const r=R[1];if(r.x>0)ctx.fillRect(r.x-6,0,6,H);else ctx.fillRect(0,r.y-6,W,6);
 }
@@ -891,7 +893,7 @@ function cmpData(){
 const sg=(v,n)=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(n);
 function cmpUI(){
  const d=cmpData();$('csave').disabled=!d;
- if(!d){$('cmpt').innerHTML='<p class="empty">要比較需要兩張影像。先切回其他分頁，點左上角「＋ 第 2 張」，再按「上傳影像」。</p>';return}
+ if(!d){const miss=[0,1].find(i=>{const s=slotGet(i);return !s||!s.src});$('cmpt').innerHTML=`<p class="empty" style="margin-bottom:10px">要比較需要兩張影像。</p><button class="pri" data-add="${miss}" style="width:100%">＋ 加入第 ${miss+1} 張影像</button>`;return}
  const f=(v,n,u)=>v==null?'—':v.toFixed(n)+u;
  let h=`<table class="ct"><tr><th></th><th>${esc(d.names[0])}</th><th>${esc(d.names[1])}</th><th>變化</th></tr>`;
  h+=d.curves.length?d.curves.map(c=>`<tr><td>${esc(c.name)}</td><td>${f(c.a,1,'°')}</td><td>${f(c.b,1,'°')}</td><td class="dv">${c.a!=null&&c.b!=null?sg(c.b-c.a,1)+'°':'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">兩張都畫好 Cobb 角後會列在這裡</td></tr>';
@@ -920,6 +922,10 @@ function exportCmp(){
  outName='Compare';showOut(c);
 }
 $('csave').onclick=exportCmp;
+function addSlot(i){setTab('cobb');switchSlot(i);$('file').click()}
+function cmpSlotAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return o[j]}return -1}
+cv.addEventListener('click',e=>{if(tab!=='cmp')return;const si=cmpSlotAt(pos(e)),s=si>=0?slotGet(si):null;if(si>=0&&(!s||!s.src))addSlot(si)});
+$('cmpt').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addSlot(+b.dataset.add)});
 
 /* ---------- start ---------- */
 new ResizeObserver(resize).observe(stage);
