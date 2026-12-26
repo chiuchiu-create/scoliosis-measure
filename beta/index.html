@@ -254,17 +254,25 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <button class="pri" id="csave"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出比較圖</button>
    <p class="note">依 X 光日期排列，較早的在前。每張可以各自雙指縮放、拖曳。要修改線條，點左上角的縮圖切到那一張再編輯。距離要比較 cm，兩張都要先設定比例尺。</p>
   </div>
+  <div class="pane" id="p-prev" hidden>
+   <div class="row"><button id="pvq">返回編輯</button><button id="pvok" class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出圖片</button></div>
+   <div class="sl"><label for="pls">椎節文字</label><input type="range" id="pls" min="0.4" max="2" step="0.05" value="1"><output id="opls">100%</output></div>
+   <div class="sl"><label for="pas">角度文字</label><input type="range" id="pas" min="0.4" max="2" step="0.05" value="1"><output id="opas">100%</output></div>
+   <button id="pvrst">標籤全部回到原位</button>
+   <p class="note">這就是輸出後的樣子。直接拖曳圖上的椎節標籤或角度數字移動位置；雙指可以放大查看。</p>
+  </div>
   <div class="pane" id="p-out" hidden>
    <div class="fl"><label for="pname">個案姓名</label><input type="text" id="pname" autocomplete="off"></div>
+   <div class="fl"><label for="bday">個案生日</label><input type="date" id="bday"><p class="note" id="agev"></p></div>
    <div class="fl"><label for="xdate">X 光拍攝日期</label><input type="date" id="xdate"></div>
    <div class="fl"><label for="tname">治療師姓名</label><input type="text" id="tname" autocomplete="off"></div>
    <div class="fl"><label for="unit">測量單位</label><input type="text" id="unit" value="勁好物理治療所"></div>
    <label for="memo" class="grp" style="margin:0">備註（會印在圖片下方）</label>
    <textarea id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
-   <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
+   <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-21 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-22 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -312,7 +320,7 @@ function setSource(c,isDemo){
  proc.width=c.width;proc.height=c.height;
  applyAdj();fit();if(tab==='cmp')fitCmp();
 }
-function loadFile(f){
+function loadFile(f){if(prev)prevEnd();
  if(!f||!/^image\//.test(f.type)){hint('請選擇圖片檔（JPG、PNG、HEIC 截圖等）');return}
  const url=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{
@@ -389,6 +397,7 @@ function resize(){
  const fitted=W&&src&&Math.abs(V.s-fitS())<1e-6;
  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  if(!src||!fitS.done||(fitted&&!pointers.size&&!drag)){fit();fitS.done=1}else draw();
+ if(prev)fitPrev();
  if(tab==='cmp')fitCmp();
 }
 const disp=()=>geo?geoCv:src;
@@ -441,19 +450,22 @@ function annot(g,t,k,v){
   const c=COL[i%COL.length],pts=[p.l1.a,p.l1.b,p.l2.a,p.l2.b].map(t);
   const m1=t({x:(p.l1.a.x+p.l1.b.x)/2,y:(p.l1.a.y+p.l1.b.y)/2}),m2=t({x:(p.l2.a.x+p.l2.b.x)/2,y:(p.l2.a.y+p.l2.b.y)/2});
   const bx=Math.min(...pts.map(q=>q.x))-4*k;
-  const txt=(p.l1.name?p.l1.name+'  ':'')+p.deg.toFixed(1)+'°';g.font=`700 ${20*k}px "Noto Sans TC",sans-serif`;
-  const tw=g.measureText(txt).width,ty=(m1.y+m2.y)/2,bw=tw+16*k,lx=Math.max(clipL+4*k,bx-6*k-bw);
-  g.fillStyle='rgba(0,0,0,.75)';g.beginPath();g.roundRect(lx,ty-15*k,bw,30*k,8*k);g.fill();
-  g.fillStyle=c;g.textBaseline='middle';g.fillText(txt,lx+8*k,ty+1*k);
+  const ex=!scr,AK=ex?k*(S.as||1):k,u=ex?t({x:1,y:0}).x-t({x:0,y:0}).x:1;
+  const txt=(p.l1.name?p.l1.name+'  ':'')+p.deg.toFixed(1)+'°';g.font=`700 ${20*AK}px "Noto Sans TC",sans-serif`;
+  const tw=g.measureText(txt).width,bw=tw+16*AK,lx=Math.max(clipL+4*AK,bx-6*k-bw)+(ex?(p.l1.ox||0)*u:0),ty=(m1.y+m2.y)/2+(ex?(p.l1.oy||0)*u:0);
+  g.fillStyle='rgba(0,0,0,.75)';g.beginPath();g.roundRect(lx,ty-15*AK,bw,30*AK,8*AK);g.fill();
+  g.fillStyle=c;g.textBaseline='middle';g.fillText(txt,lx+8*AK,ty+1*AK);
   if(rec)boxes.push({i,x:lx,y:ty-15*k,w:bw,h:30*k});
+  if(exRec)exRec.push({k:'ang',i,x:lx,y:ty-15*AK,w:bw,h:30*AK});
  });
  S.labels.forEach((b,i)=>{
-  const p=t(b),s=sel&&sel.k==='lb'&&sel.i===i,ds=dstr(b),lt=ds?b.t+'  '+ds:b.t;g.font=`700 ${15*k}px "Noto Sans TC",sans-serif`;
+  const p=t(b),s=sel&&sel.k==='lb'&&sel.i===i,ds=dstr(b),lt=ds?b.t+'  '+ds:b.t,ex=!scr,LK=ex?k*(S.ls||1):k,u=ex?t({x:1,y:0}).x-t({x:0,y:0}).x:1;g.font=`700 ${15*LK}px "Noto Sans TC",sans-serif`;
   if(ds){const px=t(S.plumb).x;g.strokeStyle=PC;g.globalAlpha=.85;g.lineWidth=1.2*k;g.setLineDash([2*k,3*k]);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(px,p.y);g.stroke();g.setLineDash([]);g.globalAlpha=1}
-  const tw=g.measureText(lt).width,w=tw+14*k,h=24*k,x=p.x+12*k;
-  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x,p.y);g.lineTo(p.x,p.y);g.stroke();
-  g.fillStyle=s?'#ff5a5f':'rgba(255,255,255,.92)';g.beginPath();g.roundRect(x,p.y-h/2,w,h,h/2);g.fill();
-  g.fillStyle=s?'#fff':'#111';g.textBaseline='middle';g.fillText(lt,x+7*k,p.y+1*k);
+  const tw=g.measureText(lt).width,w=tw+14*LK,h=24*LK,x=p.x+12*LK+(ex?(b.ox||0)*u:0),yy=p.y+(ex?(b.oy||0)*u:0);
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x,yy);g.lineTo(p.x,p.y);g.stroke();
+  g.fillStyle=s?'#ff5a5f':'rgba(255,255,255,.92)';g.beginPath();g.roundRect(x,yy-h/2,w,h,h/2);g.fill();
+  g.fillStyle=s?'#fff':'#111';g.textBaseline='middle';g.fillText(lt,x+7*LK,yy+1*LK);
+  if(exRec)exRec.push({k:'lb',i,x,y:yy-h/2,w,h});
   g.fillStyle=s?'#ff5a5f':'#fff';g.beginPath();g.arc(p.x,p.y,4*k,0,7);g.fill();
  });
 }
@@ -496,6 +508,7 @@ function pick(n){
  S.next=n;sel={k:'lb',i};ui();
 }
 function paint(){
+ if(prev){ctx.setTransform(dpr,0,0,dpr,0,0);paintPrev();return}
  if(tab==='cmp'&&!geo){ctx.setTransform(dpr,0,0,dpr,0,0);paintCmp();return}
  ctx.setTransform(dpr,0,0,dpr,0,0);scene(ctx,V);
  if(!geo&&src){const pi=pinIdx();if(pi>=0)drawPin(ctx,T(V)(S.labels[pi]))}
@@ -532,6 +545,7 @@ function hit(x,y,touch){
 const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 let space=false;
 cv.addEventListener('pointerdown',e=>{
+ if(prev){cv.setPointerCapture(e.pointerId);const p=pos(e);pointers.set(e.pointerId,p);prevDown(p,e.pointerType!=='mouse');return}
  if(tab==='cmp'){cv.setPointerCapture(e.pointerId);const p=pos(e);pointers.set(e.pointerId,p);cmpDown(p);return}
  if(!src)return;cv.setPointerCapture(e.pointerId);const p=pos(e);pointers.set(e.pointerId,p);
  if(pointers.size===2){
@@ -571,6 +585,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;const p=pos(e);pointers.set(e.pointerId,p);
+ if(prev){prevMove(p);return}
  if(tab==='cmp'){cmpMove(p);return}
  if(pinch&&pointers.size===2){
   const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},v=pinch.v;
@@ -594,6 +609,7 @@ cv.addEventListener('pointermove',e=>{
 });
 function end(e){
  pointers.delete(e.pointerId);
+ if(prev){if(pointers.size<2)pinch=null;drag=null;return}
  if(pinch){if(pointers.size<2)pinch=null;return}
  if(drag&&drag.create){const l=S.lines[drag.li],t=T(V),a=t(l.a),b=t(l.b);if(Math.hypot(a.x-b.x,a.y-b.y)<12){pending=drag.li;sel=null}}
  if(drag&&drag.k==='cadd'&&!drag.moved&&tab==='cmp'){const i=drag.si;drag=null;addSlot(i);return}
@@ -604,7 +620,7 @@ function end(e){
 }
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);if(tab==='cmp'){const si=cmpAt(p);if(si>=0&&!cLock)czoom(si,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}if(!src)return;zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(prev){const p=pos(e);pzoom(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}const p=pos(e);if(tab==='cmp'){const si=cmpAt(p);if(si>=0&&!cLock)czoom(si,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}if(!src)return;zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y)},{passive:false});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 
 /* ---------- labels ---------- */
@@ -635,6 +651,8 @@ function ui(){
  $('lock').classList.toggle('on',locked);$('lock').setAttribute('aria-pressed',locked);$('lock').lastChild.textContent=locked?'已鎖定':'鎖定';
  if(tab==='lab')chips();
  if(tab==='dist')distUI();
+ ageUI();
+ if(prev){$('lk').style.display='none';$('hint').hidden=true;for(const id of['slots','cbt']){const e=$(id);if(e)e.hidden=true}}
  cmpBtns();if(tab==='cmp')cmpUI();
  draw();
 }
@@ -701,23 +719,30 @@ $('xdate').addEventListener('input',e=>{xd=e.target.value;renderSlots()});
 
 /* ---------- export ---------- */
 let dl=null,outBlob=null,outUrl=null,outName='Cobb';
-async function exportImg(){
- if(!src)return;
- const w=src.width,h=src.height,k=Math.max(w,h)/900,ps=pairs();
+function ageStr(b,d){if(!b)return'';const B=new Date(b+'T00:00'),D=d?new Date(d+'T00:00'):new Date();if(isNaN(B)||isNaN(D))return'';let mo=(D.getFullYear()-B.getFullYear())*12+D.getMonth()-B.getMonth();if(D.getDate()<B.getDate())mo--;if(mo<0)return'';return Math.floor(mo/12)+' 歲 '+(mo%12)+' 個月'}
+function ageUI(){const b=$('bday').value,x=$('xdate').value,a=ageStr(b,x);$('agev').textContent=a?(x?'拍 X 光時 ':'目前 ')+a:''}
+$('bday').addEventListener('input',ageUI);$('xdate').addEventListener('input',ageUI);
+function infoLines(){
+ const ps=pairs(),fd=x=>x?x.replace(/-/g,'/'):'',iv=id=>$(id).value.trim(),bd=iv('bday'),ag=ageStr(bd,iv('xdate'));
  const lines=[ps.length?ps.map((p,i)=>labelName(i)+'  '+p.deg.toFixed(1)+'°').join('　　'):'未量測 Cobb 角'];
- const fd=x=>x?x.replace(/-/g,'/'):'',iv=id=>$(id).value.trim();
- const i1=[iv('pname')&&'個案：'+iv('pname'),iv('xdate')&&'X 光日期：'+fd(iv('xdate'))].filter(Boolean).join('　　'),i2=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');
- if(i1)lines.push(i1);if(i2)lines.push(i2);
+ const d=new Date(),md=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+ const i1=[iv('pname')&&'個案：'+iv('pname'),bd&&'生日：'+fd(bd)+(ag?'（'+ag+'）':'')].filter(Boolean).join('　　');
+ const i2=[iv('xdate')&&'X 光日期：'+fd(iv('xdate')),$('stamp').checked&&'量測日期：'+md].filter(Boolean).join('　　');
+ const i3=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');
+ for(const x of[i1,i2,i3])if(x)lines.push(x);
  if(S.plumb&&S.labels.some(b=>!b.nd))lines.push('距垂直線　'+[...S.labels].filter(b=>!b.nd).sort((a,b)=>a.y-b.y).map(b=>b.t+' '+dstr(b,true)).join('　'));
- const d=new Date();if($('stamp').checked)lines.push(`量測日期 ${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`);
- if($('memo').value.trim())lines.push(...$('memo').value.trim().split('\n'));
- const fs=Math.max(18,w/40),fh=(lines.length+1)*fs*1.6+fs;
- const c=document.createElement('canvas');c.width=w;c.height=Math.round(h+fh);const g=c.getContext('2d');
- g.drawImage(proc,0,0);annot(g,p=>p,k);
- g.fillStyle='#111';g.fillRect(0,h,w,fh);g.fillStyle='#fff';g.textBaseline='top';
- lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,h+fs*.8+i*fs*1.6)});
- g.fillStyle='#888';g.font=`${fs*.75}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,h+fh-fs*1.4);
- outName='Cobb';showOut(c);
+ if(iv('memo'))lines.push(...iv('memo').split('\n'));
+ return lines;
+}
+function buildExport(){
+ const w=src.width,h=src.height,k=Math.max(w,h)/900,lines=infoLines(),fs=Math.max(18,w/40);
+ const hh=Math.round(fs*1.1+lines.length*fs*1.6+fs*1.5),c=document.createElement('canvas');c.width=w;c.height=h+hh;const g=c.getContext('2d');
+ g.fillStyle='#111';g.fillRect(0,0,w,hh);g.drawImage(proc,0,hh);
+ g.fillStyle='#fff';g.textBaseline='top';
+ lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,fs*.9+i*fs*1.6)});
+ g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,hh-fs*1.25);
+ const sv=sel,pv0=pending;sel=null;pending=null;exRec=[];g.save();g.beginPath();g.rect(0,hh,w,h);g.clip();annot(g,p=>({x:p.x,y:p.y+hh}),k);g.restore();
+ const rects=exRec;exRec=null;sel=sv;pending=pv0;return{c,rects};
 }
 function showOut(c){
  c.toBlob(b=>{
@@ -726,7 +751,41 @@ function showOut(c){
   $('dlg').hidden=false;
  },'image/jpeg',0.92);
 }
-$('save').onclick=exportImg;
+/* ---------- export preview ---------- */
+let prev=null,exRec=null,PV={s:1,x:0,y:0},PF=1;
+function prevRender(){const r=buildExport();prev.c=r.c;prev.rects=r.rects;prev.dirty=false}
+function fitPrev(){if(!prev||!prev.c)return;const c=prev.c;PF=Math.min(W/c.width,H/c.height)*0.96;PV={s:PF,x:(W-c.width*PF)/2,y:(H-c.height*PF)/2};draw()}
+function pzoom(f,px,py){const s=Math.max(PF*0.6,Math.min(PV.s*f,PF*10));PV.x=px-(px-PV.x)*s/PV.s;PV.y=py-(py-PV.y)*s/PV.s;PV.s=s;draw()}
+function prevSync(){$('pls').value=S.ls||1;$('pas').value=S.as||1;$('opls').textContent=Math.round((S.ls||1)*100)+'%';$('opas').textContent=Math.round((S.as||1)*100)+'%'}
+function prevStart(){
+ if(!src)return;if(pending!==null){S.lines.splice(pending,1);hist.pop();pending=null}
+ sel=null;locked=false;prev={dirty:true,c:null,rects:[]};prevRender();
+ document.querySelector('nav').hidden=true;document.querySelectorAll('aside .pane').forEach(p=>p.hidden=true);$('p-prev').hidden=false;
+ prevSync();fitPrev();ui();
+}
+function prevEnd(){prev=null;document.querySelector('nav').hidden=false;$('p-prev').hidden=true;setTab('out');fit()}
+function prevDown(p,touch){
+ if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...PV}};drag=null;return}
+ if(pointers.size>2)return;
+ const q={x:(p.x-PV.x)/PV.s,y:(p.y-PV.y)/PV.s},pd=(touch?14:6)/PV.s;
+ const r=[...prev.rects].reverse().find(r=>q.x>=r.x-pd&&q.x<=r.x+r.w+pd&&q.y>=r.y-pd&&q.y<=r.y+r.h+pd);
+ if(r){const o=r.k==='lb'?S.labels[r.i]:(pairs()[r.i]||{}).l1;if(o){push();drag={k:'pv',o,sq:q,ox:o.ox||0,oy:o.oy||0};return}}
+ drag={k:'pvpan',sx:p.x,sy:p.y,v:{...PV}};
+}
+function prevMove(p){
+ if(pinch&&pointers.size===2){const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},v=pinch.v;
+  const s=Math.max(PF*0.6,Math.min(v.s*d/pinch.d,PF*10));PV={s,x:m.x-(pinch.m.x-v.x)*s/v.s,y:m.y-(pinch.m.y-v.y)*s/v.s};draw();return}
+ if(!drag)return;
+ if(drag.k==='pvpan'){PV.x=drag.v.x+p.x-drag.sx;PV.y=drag.v.y+p.y-drag.sy;draw();return}
+ if(drag.k==='pv'){const q={x:(p.x-PV.x)/PV.s,y:(p.y-PV.y)/PV.s};drag.o.ox=drag.ox+q.x-drag.sq.x;drag.o.oy=drag.oy+q.y-drag.sq.y;prev.dirty=true;draw()}
+}
+function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
+$('save').onclick=prevStart;
+$('pvq').onclick=prevEnd;
+$('pvok').onclick=()=>{if(!prev)return;if(prev.dirty)prevRender();outName='Cobb';showOut(prev.c)};
+$('pls').addEventListener('input',e=>{S.ls=+e.target.value;prevSync();if(prev){prev.dirty=true;draw()}});
+$('pas').addEventListener('input',e=>{S.as=+e.target.value;prevSync();if(prev){prev.dirty=true;draw()}});
+$('pvrst').onclick=()=>{push();for(const o of[...S.labels,...S.lines]){delete o.ox;delete o.oy}if(prev){prev.dirty=true;draw()}};
 $('dclose').onclick=()=>$('dlg').hidden=true;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').hidden=true});
 $('dl').onclick=async()=>{
@@ -947,21 +1006,24 @@ function cmpUI(){
 function exportCmp(){
  const d=cmpData();if(!d)return;const ss=d.o.map(slotGet);
  const Ht=Math.min(1800,Math.max(...ss.map(s=>s.src.height))),sc=ss.map(s=>Ht/s.src.height),ws=ss.map((s,j)=>Math.round(s.src.width*sc[j]));
- const gp=Math.round(Ht*.02),Wt=ws[0]+ws[1]+gp,fs=Math.max(20,Wt/48),th=Math.round(fs*2.6);
+ const gp=Math.round(Ht*.02),Wt=ws[0]+ws[1]+gp,fs=Math.max(20,Wt/48),th=Math.round(fs*3.4);
+ const iv=id=>$(id).value.trim(),bd=iv('bday'),fd=x=>x?x.replace(/-/g,'/'):'';
  const lines=[[d.names[0]+'  →  '+d.names[1],d.gap].filter(Boolean).join('　　')];
  const f=(v,n,u)=>v==null?'—':v.toFixed(n)+u;
  d.curves.forEach(c=>lines.push(`${c.name}　${f(c.a,1,'°')} → ${f(c.b,1,'°')}${c.a!=null&&c.b!=null?'（'+sg(c.b-c.a,1)+'°）':''}`));
  if(d.dists.length){const u=d.cm?' cm':' px',n=d.cm?2:0;lines.push('距垂直線　'+d.dists.map(x=>`${x.t} ${f(x.a,n,'')}→${f(x.b,n,u)}`).join('　'))}
- const iv=id=>$(id).value.trim(),i1=[iv('pname')&&'個案：'+iv('pname'),iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');if(i1)lines.push(i1);
+ const i1=[iv('pname')&&'個案：'+iv('pname'),bd&&'生日：'+fd(bd)].filter(Boolean).join('　　');if(i1)lines.push(i1);
+ const i2=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');if(i2)lines.push(i2);
  const dt=new Date();if($('stamp').checked)lines.push(`量測日期 ${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`);
  if(iv('memo'))lines.push(...iv('memo').split('\n'));
- const fh=(lines.length+1)*fs*1.6+fs,c=document.createElement('canvas');c.width=Wt;c.height=Math.round(th+Ht+fh);const g=c.getContext('2d');
+ const fh=Math.round(fs*1.1+lines.length*fs*1.6+fs*1.5),top=fh+th,c=document.createElement('canvas');c.width=Wt;c.height=Math.round(top+Ht);const g=c.getContext('2d');
  g.fillStyle='#111';g.fillRect(0,0,c.width,c.height);
- let ox=0;d.o.forEach((si,j)=>{withSlot(si,()=>{const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,th,ws[j],Ht);const k=sc[j],x0=ox;annot(g,p=>({x:x0+p.x*k,y:th+p.y*k}),Math.max(ws[j],Ht)/900);sel=sv;pending=pv2});
-  g.fillStyle='#fff';g.font=`700 ${fs*1.25}px "Noto Sans TC",sans-serif`;g.textBaseline='middle';g.textAlign='center';g.fillText(d.names[j],ox+ws[j]/2,th/2);g.textAlign='left';ox+=ws[j]+gp});
- g.fillStyle='#fff';g.textBaseline='top';const y0=th+Ht;
- lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,y0+fs*.8+i*fs*1.6)});
- g.fillStyle='#888';g.font=`${fs*.75}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,c.height-fs*1.4);
+ g.fillStyle='#fff';g.textBaseline='top';lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,fs*.9+i*fs*1.6)});
+ g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,fh-fs*1.25);
+ g.fillStyle='#2a3039';g.fillRect(0,fh-2,Wt,2);
+ let ox=0;d.o.forEach((si,j)=>{let sxd='';withSlot(si,()=>{sxd=xd;const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,top,ws[j],Ht);const k=sc[j],x0=ox;g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();annot(g,p=>({x:x0+p.x*k,y:top+p.y*k}),Math.max(ws[j],Ht)/900);g.restore();sel=sv;pending=pv2});
+  const ag=ageStr(bd,sxd);g.fillStyle='#fff';g.font=`700 ${fs*1.25}px "Noto Sans TC",sans-serif`;g.textBaseline='middle';g.textAlign='center';g.fillText(d.names[j],ox+ws[j]/2,fh+th*(ag?.36:.5));
+  if(ag){g.fillStyle='#b8c0c9';g.font=`${fs*.9}px "Noto Sans TC",sans-serif`;g.fillText(ag,ox+ws[j]/2,fh+th*.74)}g.textAlign='left';ox+=ws[j]+gp});
  outName='Compare';showOut(c);
 }
 $('csave').onclick=exportCmp;
