@@ -199,7 +199,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-4</p>
+   <p class="note" id="ver">版本 2026.12.26-5</p>
   </div>
  </aside>
 </main>
@@ -368,8 +368,7 @@ function annot(g,t,k,v){
  pairs().forEach((p,i)=>{
   const c=COL[i%COL.length],pts=[p.l1.a,p.l1.b,p.l2.a,p.l2.b].map(t);
   const m1=t({x:(p.l1.a.x+p.l1.b.x)/2,y:(p.l1.a.y+p.l1.b.y)/2}),m2=t({x:(p.l2.a.x+p.l2.b.x)/2,y:(p.l2.a.y+p.l2.b.y)/2});
-  const bx=Math.min(...pts.map(q=>q.x))-18*k;
-  g.strokeStyle=c;g.lineWidth=1.2*k;g.beginPath();g.moveTo(bx+8*k,m1.y);g.lineTo(bx,m1.y);g.lineTo(bx,m2.y);g.lineTo(bx+8*k,m2.y);g.stroke();
+  const bx=Math.min(...pts.map(q=>q.x))-4*k;
   const txt=(p.l1.name?p.l1.name+'  ':'')+p.deg.toFixed(1)+'°';g.font=`700 ${20*k}px "Noto Sans TC",sans-serif`;
   const tw=g.measureText(txt).width,ty=(m1.y+m2.y)/2,bw=tw+16*k,lx=Math.max(4*k,bx-6*k-bw);
   g.fillStyle='rgba(0,0,0,.75)';g.beginPath();g.roundRect(lx,ty-15*k,bw,30*k,8*k);g.fill();
