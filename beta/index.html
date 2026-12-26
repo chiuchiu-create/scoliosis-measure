@@ -282,6 +282,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <p class="note">這就是輸出後的樣子。直接拖曳圖上的椎節標籤或角度數字移動位置；雙指可以放大查看。</p>
   </div>
   <div class="pane" id="p-out" hidden>
+   <div id="outcmp" class="row" hidden style="align-items:center;justify-content:space-between;margin-bottom:4px"><b>輸出比較圖</b><button id="outback" type="button">返回比較</button></div>
    <div class="fl"><label for="pname">個案姓名</label><input type="text" id="pname" autocomplete="off"></div>
    <div class="fl"><label for="bday">個案生日</label><input type="date" id="bday"><p class="note" id="agev"></p></div>
    <div class="fl"><label for="xdate">X 光拍攝日期</label><input type="date" id="xdate"></div>
@@ -292,7 +293,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-44 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-45 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -677,7 +678,7 @@ function ui(){
  draw();
 }
 function setTab(t){
- tab=t;calMode=false;if(pending!==null&&t!=='cobb'){S.lines.splice(pending,1);hist.pop();pending=null}
+ tab=t;if(typeof outUI==='function'&&outCmp){outCmp=false;outUI()}calMode=false;if(pending!==null&&t!=='cobb'){S.lines.splice(pending,1);hist.pop();pending=null}
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  ['cobb','lab','dist','img','cmp','out'].forEach(k=>$('p-'+k).hidden=k!==t);if(t==='cmp')fitCmp();ui();
 }
@@ -754,12 +755,23 @@ function infoLines(){
  if(iv('memo'))lines.push(...iv('memo').split('\n'));
  return lines;
 }
+function wrapInfo(lines,maxW,fs){
+ const g=document.createElement('canvas').getContext('2d'),out=[];
+ lines.forEach((t,i)=>{const b=i===0;g.font=`${b?700:400} ${b?fs*1.15:fs}px "Noto Sans TC",sans-serif`;const fit=x=>g.measureText(x).width<=maxW;
+  if(fit(t)){out.push({t,b});return}
+  const sep=t.includes('　　')?'　　':t.includes('　')?'　':'  ',segs=t.split(sep);let cur='';
+  const flush=()=>{if(cur)out.push({t:cur,b});cur=''};
+  for(const sg of segs){const nx=cur?cur+sep+sg:sg;if(fit(nx)){cur=nx;continue}flush();
+   if(fit(sg)){cur=sg;continue}let part='';for(const ch of sg){if(!fit(part+ch)){out.push({t:part,b});part=''}part+=ch}cur=part}
+  flush()});
+ return out;
+}
 function buildExport(){
- const w=src.width,h=src.height,k=Math.max(w,h)/900,lines=infoLines(),fs=Math.max(18,w/40);
- const hh=Math.round(fs*1.1+lines.length*fs*1.6+fs*1.5),c=document.createElement('canvas');c.width=w;c.height=h+hh;const g=c.getContext('2d');
+ const w=src.width,h=src.height,k=Math.max(w,h)/900,lines=infoLines(),fs=Math.max(18,w/40),L=wrapInfo(lines,w-fs*2,fs);
+ const hh=Math.round(fs*1.1+L.length*fs*1.6+fs*1.5),c=document.createElement('canvas');c.width=w;c.height=h+hh;const g=c.getContext('2d');
  g.fillStyle='#111';g.fillRect(0,0,w,hh);g.drawImage(proc,0,hh);
  g.fillStyle='#fff';g.textBaseline='top';
- lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,fs*.9+i*fs*1.6)});
+ L.forEach((o,i)=>{g.font=`${o.b?700:400} ${o.b?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(o.t,fs,fs*.9+i*fs*1.6)});
  g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,hh-fs*1.25);
  const sv=sel,pv0=pending;sel=null;pending=null;exRec=[];g.save();g.beginPath();g.rect(0,hh,w,h);g.clip();annot(g,p=>({x:p.x,y:p.y+hh}),k);g.restore();
  const rects=tagR(exRec,1);exRec=null;sel=sv;pending=pv0;return{c,rects};
@@ -784,7 +796,7 @@ function prevStart(cm){
  document.querySelector('nav').hidden=true;document.querySelectorAll('aside .pane').forEach(p=>p.hidden=true);$('p-prev').hidden=false;
  prevSync();fitPrev();ui();
 }
-function prevEnd(){const cm=prev&&prev.cmp;prev=null;document.querySelector('nav').hidden=false;$('p-prev').hidden=true;setTab(cm?'cmp':'out');if(!cm)fit()}
+function prevEnd(){const cm=prev&&prev.cmp;prev=null;document.querySelector('nav').hidden=false;$('p-prev').hidden=true;setTab('out');if(cm){outCmp=true;outUI()}fit()}
 function prevDown(p,touch){
  if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...PV}};drag=null;return}
  if(pointers.size>2)return;
@@ -801,7 +813,10 @@ function prevMove(p){
  if(drag.k==='pv'){const q={x:(p.x-PV.x)/PV.s,y:(p.y-PV.y)/PV.s};drag.o.ox=drag.ox+(q.x-drag.sq.x)/drag.u;drag.o.oy=drag.oy+(q.y-drag.sq.y)/drag.u;prev.dirty=true;draw()}
 }
 function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
-$('save').onclick=()=>prevStart();
+var outCmp=false;
+function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('outcmp').hidden=!outCmp}
+$('save').onclick=()=>prevStart(outCmp?1:0);
+$('outback').onclick=()=>setTab('cmp');
 $('pvq').onclick=prevEnd;
 $('pvok').onclick=()=>{if(!prev)return;if(prev.dirty)prevRender();outName=prev.cmp?'Compare':'Cobb';showOut(prev.c)};
 const eachS=fn=>{if(prev&&prev.cmp)[0,1].forEach(i=>withSlot(i,fn));else fn()};
@@ -1039,9 +1054,9 @@ function buildCmp(){
  const i2=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');if(i2)lines.push(i2);
  const dt=new Date();if($('stamp').checked)lines.push(`量測日期 ${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`);
  if(iv('memo'))lines.push(...iv('memo').split('\n'));
- const fh=Math.round(fs*1.1+lines.length*fs*1.6+fs*1.5),top=fh+th,c=document.createElement('canvas');c.width=Wt;c.height=Math.round(top+Ht);const g=c.getContext('2d');
+ const L=wrapInfo(lines,Wt-fs*2,fs),fh=Math.round(fs*1.1+L.length*fs*1.6+fs*1.5),top=fh+th,c=document.createElement('canvas');c.width=Wt;c.height=Math.round(top+Ht);const g=c.getContext('2d');
  g.fillStyle='#111';g.fillRect(0,0,c.width,c.height);
- g.fillStyle='#fff';g.textBaseline='top';lines.forEach((t,i)=>{g.font=`${i===0?700:400} ${i===0?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(t,fs,fs*.9+i*fs*1.6)});
+ g.fillStyle='#fff';g.textBaseline='top';L.forEach((o,i)=>{g.font=`${o.b?700:400} ${o.b?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(o.t,fs,fs*.9+i*fs*1.6)});
  g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,fh-fs*1.25);
  g.fillStyle='#2a3039';g.fillRect(0,fh-2,Wt,2);
  let ox=0;d.o.forEach((si,j)=>{let sxd='';withSlot(si,()=>{sxd=xd;const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,top,ws[j],Ht);const k=sc[j],x0=ox;g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();exRec=[];clipL=x0;annot(g,p=>({x:x0+p.x*k,y:top+p.y*k}),Math.max(ws[j],Ht)/900);rects=rects.concat(tagR(exRec,k));exRec=null;clipL=0;g.restore();sel=sv;pending=pv2});
@@ -1049,7 +1064,7 @@ function buildCmp(){
   if(ag){g.fillStyle='#b8c0c9';g.font=`${fs*.9}px "Noto Sans TC",sans-serif`;g.fillText(ag,ox+ws[j]/2,fh+th*.74)}g.textAlign='left';ox+=ws[j]+gp});
  return{c,rects};
 }
-$('csave').onclick=()=>prevStart(1);
+$('csave').onclick=()=>{if(!cmpData())return;setTab('out');outCmp=true;outUI()};
 let lastPt=null;document.addEventListener('pointerdown',e=>{lastPt=[e.clientX,e.clientY]},true);
 function openFile(){const f=$('file');if(lastPt){f.style.left=Math.max(0,lastPt[0]-1)+'px';f.style.top=Math.max(0,lastPt[1]-1)+'px'}f.click()}
 function addSlot(i){upTarget=i;openFile()}
