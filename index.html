@@ -82,8 +82,8 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 @keyframes spl{to{stroke-dashoffset:0}}
 .sp-a{overflow:visible}
 .sp-a .hat,.sp-a .hw{transform-box:view-box;transform-origin:130px 8px}
-.sp-a .hat{animation:hatin .55s 2.45s both cubic-bezier(.25,1.35,.5,1)}
-.sp-a .hw{animation:hatw .7s 3s both ease-in-out}
+.sp-a .hat{animation:hatin .55s 1.45s both cubic-bezier(.25,1.35,.5,1)}
+.sp-a .hw{animation:hatw .7s 2s both ease-in-out}
 @keyframes hatin{from{opacity:0;transform:translate(14px,-70px) rotate(-18deg)}60%{opacity:1}to{opacity:1;transform:none}}
 @keyframes hatw{0%,100%{transform:rotate(0)}22%{transform:rotate(7deg)}50%{transform:rotate(-5deg)}75%{transform:rotate(2.5deg)}}
 
@@ -226,7 +226,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-13</p>
+   <p class="note" id="ver">版本 2026.12.26-14</p>
   </div>
  </aside>
 </main>
