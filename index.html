@@ -57,11 +57,12 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>button{flex:1 1 0}
 .card{background:#0f1215;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#mlist{padding:4px 12px}
 .big{font-size:34px;font-weight:700;line-height:1.1}
-.meas{width:100%;background:none;border:0;border-radius:0;min-height:52px;padding-inline:0;text-align:left;display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.meas{width:100%;background:none;border:0;border-radius:0;min-height:38px;padding-inline:0;text-align:left;display:flex;align-items:baseline;justify-content:flex-start;gap:12px;padding:2px 0;border-bottom:1px solid var(--line)}
 .meas:last-child{border:0}
 .meas span{color:var(--mute);font-size:14px}
-.meas b{font-size:28px;line-height:1.1}
+.meas b{font-size:21px;line-height:1.1;min-width:3.4em}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:15px}
 .sw input{width:22px;height:22px;accent-color:var(--acc)}
@@ -99,7 +100,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
  .pane{padding:10px 12px;gap:10px}
  header h1{font-size:16px}
  .big{font-size:28px}
- #res div{font-size:18px}
+ #res div{font-size:15px;padding:2px 10px}
  .hidem{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -198,7 +199,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-3</p>
+   <p class="note" id="ver">版本 2026.12.26-4</p>
   </div>
  </aside>
 </main>
@@ -367,13 +368,13 @@ function annot(g,t,k,v){
  pairs().forEach((p,i)=>{
   const c=COL[i%COL.length],pts=[p.l1.a,p.l1.b,p.l2.a,p.l2.b].map(t);
   const m1=t({x:(p.l1.a.x+p.l1.b.x)/2,y:(p.l1.a.y+p.l1.b.y)/2}),m2=t({x:(p.l2.a.x+p.l2.b.x)/2,y:(p.l2.a.y+p.l2.b.y)/2});
-  const bx=Math.max(...pts.map(q=>q.x))+18*k;
-  g.strokeStyle=c;g.lineWidth=1.2*k;g.beginPath();g.moveTo(bx-8*k,m1.y);g.lineTo(bx,m1.y);g.lineTo(bx,m2.y);g.lineTo(bx-8*k,m2.y);g.stroke();
+  const bx=Math.min(...pts.map(q=>q.x))-18*k;
+  g.strokeStyle=c;g.lineWidth=1.2*k;g.beginPath();g.moveTo(bx+8*k,m1.y);g.lineTo(bx,m1.y);g.lineTo(bx,m2.y);g.lineTo(bx+8*k,m2.y);g.stroke();
   const txt=(p.l1.name?p.l1.name+'  ':'')+p.deg.toFixed(1)+'°';g.font=`700 ${20*k}px "Noto Sans TC",sans-serif`;
-  const tw=g.measureText(txt).width,ty=(m1.y+m2.y)/2;
-  g.fillStyle='rgba(0,0,0,.75)';g.beginPath();g.roundRect(bx+6*k,ty-15*k,tw+16*k,30*k,8*k);g.fill();
-  g.fillStyle=c;g.textBaseline='middle';g.fillText(txt,bx+14*k,ty+1*k);
-  if(rec)boxes.push({i,x:bx+6*k,y:ty-15*k,w:tw+16*k,h:30*k});
+  const tw=g.measureText(txt).width,ty=(m1.y+m2.y)/2,bw=tw+16*k,lx=Math.max(4*k,bx-6*k-bw);
+  g.fillStyle='rgba(0,0,0,.75)';g.beginPath();g.roundRect(lx,ty-15*k,bw,30*k,8*k);g.fill();
+  g.fillStyle=c;g.textBaseline='middle';g.fillText(txt,lx+8*k,ty+1*k);
+  if(rec)boxes.push({i,x:lx,y:ty-15*k,w:bw,h:30*k});
  });
  S.labels.forEach((b,i)=>{
   const p=t(b),s=sel&&sel.k==='lb'&&sel.i===i,ds=dstr(b),lt=ds?b.t+'  '+ds:b.t;g.font=`700 ${15*k}px "Noto Sans TC",sans-serif`;
@@ -512,7 +513,7 @@ function hint(t){$('hint').textContent=t;$('hint').style.display='';clearTimeout
 function ui(){
  const ps=pairs();
  $('res').innerHTML=ps.map((p,i)=>`<div style="border-color:${COL[i%COL.length]}"><small>${esc(labelName(i))}</small>${p.deg.toFixed(1)}°</div>`).join('');
- $('mlist').innerHTML=ps.length?ps.map((p,i)=>`<button class="meas" data-i="${i}"><span>${esc(labelName(i))} <svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><b style="color:${COL[i%COL.length]}">${p.deg.toFixed(1)}°</b></button>`).join('')
+ $('mlist').innerHTML=ps.length?ps.map((p,i)=>`<button class="meas" data-i="${i}"><b style="color:${COL[i%COL.length]}">${p.deg.toFixed(1)}°</b><span>${esc(labelName(i))} <svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button>`).join('')
   :`<p class="empty">${done().length===1?'再畫第二條線，就會顯示 Cobb 角':'畫兩條線（上端椎上緣、下端椎下緣）即可算出 Cobb 角'}</p>`;
  const h=locked?'已鎖定：只能縮放與移動畫面':geo?(geo.mode==='crop'?'拖曳白框的角裁切，拖框內移動':'拖曳四個藍點做梯形微調'):!src?'請按右上角「上傳影像」':demo&&!hist.length?'這是示範影像，可直接試拖曳端點，或上傳自己的 X 光':
   panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?`點椎體放上「${S.next}」`:tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
