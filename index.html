@@ -273,7 +273,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-24</p>
+   <p class="note" id="ver">版本 2026.12.26-25</p>
   </div>
  </aside>
 </main>
@@ -950,7 +950,7 @@ function cmpAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j]
 function czoom(si,f,px,py){const v=CV[si];const s=Math.max(CF[si]*0.5,Math.min(v.s*f,CF[si]*20));v.x=px-(px-v.x)*s/v.s;v.y=py-(py-v.y)*s/v.s;v.s=s;draw()}
 function cmpDown(p){
  if(pointers.size===2){if(!cLock&&drag&&drag.k==='cpan'){const [a,b]=[...pointers.values()];pinch={si:drag.si,d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...CV[drag.si]}}}drag=null;return}
- if(pointers.size>2)return;const es=cmpSlotAt(p),eo=es>=0?slotGet(es):null;if(es>=0&&(!eo||!eo.src)){drag={k:'cadd',si:es,sx:p.x,sy:p.y,moved:false};return}
+ if(pointers.size>2)return;const es=cmpSlotAt(p),eo=es>=0?slotGet(es):null;
  if(cLock)return;const si=cmpAt(p);drag=si>=0?{k:'cpan',si,sx:p.x,sy:p.y,v:{...CV[si]}}:null;
 }
 function cmpMove(p){
@@ -965,8 +965,7 @@ function paintCmp(){
  o.forEach((si,j)=>{const r=R[j],s=slotGet(si);ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
   clipL=r.x;if(s&&s.src&&CV[si])withSlot(si,()=>{const v=CV[si],sv=sel,pv2=pending;sel=null;pending=null;ctx.save();ctx.translate(v.x,v.y);ctx.scale(v.s,v.s);ctx.imageSmoothingQuality='high';ctx.drawImage(proc,0,0);ctx.restore();annot(ctx,T(v),1,v);sel=sv;pending=pv2});
   else{const cx=r.x+r.w/2,cy=r.y+r.h/2;ctx.strokeStyle='#3a414b';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.roundRect(r.x+14,r.y+44,r.w-28,r.h-58,14);ctx.stroke();ctx.setLineDash([]);
-   ctx.fillStyle='#ff5a5f';ctx.beginPath();ctx.arc(cx,cy-22,24,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-10,cy-22);ctx.lineTo(cx+10,cy-22);ctx.moveTo(cx,cy-32);ctx.lineTo(cx,cy-12);ctx.stroke();
-   ctx.fillStyle='#eef1f4';ctx.font='700 16px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('點這裡',cx,cy+20);ctx.fillText('加入第 '+(si+1)+' 張',cx,cy+42);ctx.textAlign='left'}
+   ctx.fillStyle='#8a929c';ctx.font='500 16px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('尚未選擇第'+(si?'二':'一')+'張照片',cx,cy+15);ctx.textAlign='left'}
   clipL=0;pill(ctx,r.x+8,r.y+6,slotName(si),14);ctx.restore()});
  if(cGrid)drawGrid(R);
  ctx.fillStyle='#2a3039';const r=R[1];if(r.x>0)ctx.fillRect(r.x-6,0,6,H);else ctx.fillRect(0,r.y-6,W,6);
