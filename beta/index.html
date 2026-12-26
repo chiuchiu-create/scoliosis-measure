@@ -272,7 +272,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-25 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-26 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -939,7 +939,9 @@ function renderSlots(){
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){switchSlot(+b.dataset.s);return}const d=e.target.closest('#sdate');if(d){try{d.showPicker()}catch(_){}}});
 $('slots').addEventListener('change',e=>{if(e.target.id==='sdate'){xd=e.target.value;$('xdate').value=xd;ui()}});
 function order(){const a=slotGet(0),b=slotGet(1);return a&&b&&a.xd&&b.xd&&b.xd<a.xd?[1,0]:[0,1]}
-function cmpRects(){const g=6,side=W>=H*0.9;return side?[{x:0,y:0,w:(W-g)/2,h:H},{x:(W+g)/2,y:0,w:(W-g)/2,h:H}]:[{x:0,y:0,w:W,h:(H-g)/2},{x:0,y:(H+g)/2,w:W,h:(H-g)/2}]}
+function cmpSide(){const g=6,dims=[0,1].map(i=>{const q=slotGet(i);return q&&q.src?[q.src.width,q.src.height]:null}).filter(Boolean);if(!dims.length)dims.push([1,2]);
+ const fit=(w,h)=>Math.min(...dims.map(([a,b])=>Math.min((w-12)/a,(h-42)/b)));return fit((W-g)/2,H)>=fit(W,(H-g)/2)}
+function cmpRects(){const g=6,side=cmpSide();return side?[{x:0,y:0,w:(W-g)/2,h:H},{x:(W+g)/2,y:0,w:(W-g)/2,h:H}]:[{x:0,y:0,w:W,h:(H-g)/2},{x:0,y:(H+g)/2,w:W,h:(H-g)/2}]}
 function fitCmp(){
  const R=cmpRects();order().forEach((si,j)=>{const s=slotGet(si);if(!s||!s.src){CV[si]=null;return}
   const r=R[j],top=34,ww=s.src.width,hh=s.src.height,sc=Math.min((r.w-12)/ww,(r.h-top-8)/hh);CF[si]=sc;
