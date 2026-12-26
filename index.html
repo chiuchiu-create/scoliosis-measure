@@ -199,7 +199,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-5</p>
+   <p class="note" id="ver">版本 2026.12.26-6</p>
   </div>
  </aside>
 </main>
@@ -460,8 +460,7 @@ cv.addEventListener('pointerdown',e=>{
   drag={k:'pt',li,e:'b',sx:p.x,sy:p.y,moved:true,create:true,touch};loupe=p;ui();return;
  }
  if(tab==='lab'){
-  push();const ip=toImg(p.x,p.y);S.labels=S.labels.filter(b=>b.t!==S.next);S.labels.push({...ip,t:S.next});
-  sel={k:'lb',i:S.labels.length-1};advance();drag={k:'lb',i:sel.i,sx:p.x,sy:p.y,moved:true};ui();return;
+  sel=null;drag={k:'labtap',sx:p.x,sy:p.y,v:{...V},moved:false,touch};ui();return;
  }
  sel=null;drag={k:'pan',sx:p.x,sy:p.y,v:{...V}};ui();
 });
@@ -476,6 +475,7 @@ cv.addEventListener('pointermove',e=>{
  const dx=p.x-drag.sx,dy=p.y-drag.sy;
  if(drag.k==='pan'){V.x=drag.v.x+dx;V.y=drag.v.y+dy;draw();return}
  if(drag.k==='geo'){geoDrag(p);return}
+ if(drag.k==='labtap'){if(!drag.moved){if(Math.hypot(dx,dy)<(drag.touch?10:4))return;drag.moved=true}V.x=drag.v.x+dx;V.y=drag.v.y+dy;draw();return}
  if(!drag.moved){if(Math.hypot(dx,dy)<(drag.touch?6:3))return;drag.moved=true;hist.push(JSON.stringify(drag.orig));fut=[]}
  const ip=toImg(p.x,p.y);
  if(drag.k==='pt'){S.lines[drag.li][drag.e]=ip;loupe=p}
@@ -489,6 +489,10 @@ function end(e){
  pointers.delete(e.pointerId);
  if(pinch){if(pointers.size<2)pinch=null;return}
  if(drag&&drag.create){const l=S.lines[drag.li],t=T(V),a=t(l.a),b=t(l.b);if(Math.hypot(a.x-b.x,a.y-b.y)<12){pending=drag.li;sel=null}}
+ if(drag&&drag.k==='labtap'&&!drag.moved&&tab==='lab'){
+  push();const ip=toImg(drag.sx,drag.sy);S.labels=S.labels.filter(b=>b.t!==S.next);S.labels.push({...ip,t:S.next});
+  sel={k:'lb',i:S.labels.length-1};advance();
+ }
  drag=null;loupe=null;ui();
 }
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -515,7 +519,7 @@ function ui(){
  $('mlist').innerHTML=ps.length?ps.map((p,i)=>`<button class="meas" data-i="${i}"><b style="color:${COL[i%COL.length]}">${p.deg.toFixed(1)}°</b><span>${esc(labelName(i))} <svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button>`).join('')
   :`<p class="empty">${done().length===1?'再畫第二條線，就會顯示 Cobb 角':'畫兩條線（上端椎上緣、下端椎下緣）即可算出 Cobb 角'}</p>`;
  const h=locked?'已鎖定：只能縮放與移動畫面':geo?(geo.mode==='crop'?'拖曳白框的角裁切，拖框內移動':'拖曳四個藍點做梯形微調'):!src?'請按右上角「上傳影像」':demo&&!hist.length?'這是示範影像，可直接試拖曳端點，或上傳自己的 X 光':
-  panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?`點椎體放上「${S.next}」`:tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
+  panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?`點一下椎體放上「${S.next}」，拖曳可移動畫面`:tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
  $('res').style.display=geo?'none':'';$('lk').style.display=geo?'none':'';
  const hn=$('hint'),np=ps.length>0;hn.textContent=h;
  hn.hidden=geo?true:locked?!!drag:!!drag||!!pinch||(np&&pending===null&&tab==='cobb'&&!panOn)||(np&&(tab==='img'||tab==='out')&&!panOn)||(tab==='dist'&&!calMode&&!!S.plumb&&np);
