@@ -252,7 +252,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-18 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.26-19 比較版測試</p>
   </div>
  </aside>
 </main>
@@ -889,12 +889,12 @@ function paintCmp(){
  ctx.fillStyle='#2a3039';const r=R[1];if(r.x>0)ctx.fillRect(r.x-6,0,6,H);else ctx.fillRect(0,r.y-6,W,6);
 }
 function drawGrid(R){
- const st=Math.max(28,Math.round(Math.min(W,H)/14));ctx.save();
+ const st=Math.max(28,Math.round(Math.min(R[0].w,R[0].h)/8)),line=(a,b,c,d,maj)=>{ctx.strokeStyle=maj?'rgba(255,255,255,.38)':'rgba(255,255,255,.16)';ctx.lineWidth=maj?1.5:1;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()};
  for(const r of R){ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
-  for(let x=Math.ceil(r.x/st)*st,i=Math.ceil(r.x/st);x<r.x+r.w;x+=st,i++){ctx.strokeStyle=i%5?'rgba(255,255,255,.16)':'rgba(255,255,255,.34)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+.5,r.y);ctx.lineTo(x+.5,r.y+r.h);ctx.stroke()}
-  for(let y=st,i=1;y<H;y+=st,i++){if(y<r.y||y>r.y+r.h)continue;ctx.strokeStyle=i%5?'rgba(255,255,255,.16)':'rgba(255,255,255,.34)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(r.x,y+.5);ctx.lineTo(r.x+r.w,y+.5);ctx.stroke()}
+  const cx=Math.round(r.x+r.w/2)+.5,cy=Math.round(r.y+r.h/2)+.5,nx=Math.ceil(r.w/2/st),ny=Math.ceil(r.h/2/st);
+  for(let k=-nx;k<=nx;k++)line(cx+k*st,r.y,cx+k*st,r.y+r.h,k%4===0);
+  for(let k=-ny;k<=ny;k++)line(r.x,cy+k*st,r.x+r.w,cy+k*st,k%4===0);
   ctx.restore()}
- ctx.restore();
 }
 function cmpBtns(){$('cbt').hidden=tab!=='cmp';$('cgrid').classList.toggle('on',cGrid);$('cgrid').setAttribute('aria-pressed',cGrid);$('clock').classList.toggle('on',cLock);$('clock').setAttribute('aria-pressed',cLock);$('clock').lastChild.textContent=cLock?'已鎖定':'鎖定'}
 $('cgrid').onclick=()=>{cGrid=!cGrid;cmpBtns();draw()};
