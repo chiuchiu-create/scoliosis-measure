@@ -35,6 +35,8 @@ header .sp{flex:1}
 header .up{border:0;background:var(--acc);color:#fff;border-radius:10px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;white-space:nowrap}
 #file{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #stage{position:relative;background:#000;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ov{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
@@ -301,7 +303,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-49</p>
+   <p class="note" id="ver">版本 2026.12.26-50</p>
   </div>
  </aside>
 </main>
@@ -644,6 +646,7 @@ function end(e){
 }
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(prev){const p=pos(e);pzoom(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}const p=pos(e);if(tab==='cmp'){const si=cmpAt(p);if(si>=0&&!cLock)czoom(si,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}if(!src)return;zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y)},{passive:false});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 
