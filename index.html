@@ -65,17 +65,17 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 .meas b{font-size:21px;line-height:1.1;min-width:3.4em}
 .empty{color:var(--mute);font-size:14px;margin:0}
 #res{display:none!important}
-#splash{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .4s}
+#splash{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .6s}
 #splash.out{opacity:0;pointer-events:none}
 .sp-row{display:flex;align-items:center;gap:clamp(24px,7vw,56px)}
 .sp-row>*{width:clamp(120px,32vw,170px);height:clamp(120px,32vw,170px);display:block}
-.sp-b{object-fit:contain;animation:spf .6s .15s both}
-.sp-a{animation:spf .4s both}
-.sp-a .v{fill:#c9d3da;animation:spo .3s both}
+.sp-b{object-fit:contain;animation:spo 2s .6s both}
+.sp-a{animation:spo .8s both}
+.sp-a .v{fill:#c9d3da;animation:spo .6s both}
 @keyframes spo{from{opacity:0}to{opacity:1}}
-.sp-a line{stroke-width:3;stroke-linecap:round;stroke-dasharray:80;stroke-dashoffset:80;animation:spl .45s forwards}
-.sp-a .l1{animation-delay:.7s}.sp-a .l2{animation-delay:.95s}
-.sp-a .dg{fill:#fff;font:700 17px "Noto Sans TC",sans-serif;opacity:0;animation:spo .35s 1.3s forwards}
+.sp-a line{stroke-width:3;stroke-linecap:round;stroke-dasharray:80;stroke-dashoffset:80;animation:spl .9s ease-out forwards}
+.sp-a .l1{animation-delay:1.8s}.sp-a .l2{animation-delay:2.5s}
+.sp-a .dg{fill:#fff;font:700 17px "Noto Sans TC",sans-serif;opacity:0;animation:spo .8s 3.3s forwards}
 .sp-name{margin:0;color:#333;font-size:19px;font-weight:700;letter-spacing:.1em;animation:spf .5s .4s both}
 .sp-ver{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));margin:0;color:#8a9199;font-size:13px}
 @keyframes spf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -124,7 +124,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
 </head>
 <body>
 <div id="splash">
- <div class="sp-row"><svg class="sp-a" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="30" fill="#16191e"/><g transform="rotate(-29.6 66.0 20.0)"><rect class="v" style="animation-delay:0.00s" x="54.0" y="15.0" width="24" height="10" rx="3"/></g><g transform="rotate(-27.7 73.7 33.8)"><rect class="v" style="animation-delay:0.06s" x="61.7" y="28.8" width="24" height="10" rx="3"/></g><g transform="rotate(-21.9 80.1 47.6)"><rect class="v" style="animation-delay:0.12s" x="68.1" y="42.6" width="24" height="10" rx="3"/></g><g transform="rotate(-12.3 84.5 61.4)"><rect class="v" style="animation-delay:0.18s" x="72.5" y="56.4" width="24" height="10" rx="3"/></g><g transform="rotate(-0.0 86.0 75.2)"><rect class="v" style="animation-delay:0.24s" x="74.0" y="70.2" width="24" height="10" rx="3"/></g><g transform="rotate(12.3 84.5 89.0)"><rect class="v" style="animation-delay:0.30s" x="72.5" y="84.0" width="24" height="10" rx="3"/></g><g transform="rotate(21.9 80.1 102.8)"><rect class="v" style="animation-delay:0.36s" x="68.1" y="97.8" width="24" height="10" rx="3"/></g><g transform="rotate(27.7 73.7 116.6)"><rect class="v" style="animation-delay:0.42s" x="61.7" y="111.6" width="24" height="10" rx="3"/></g><g transform="rotate(29.6 66.0 130.4)"><rect class="v" style="animation-delay:0.48s" x="54.0" y="125.4" width="24" height="10" rx="3"/></g><line class="l1" x1="44.6" y1="45.2" x2="108.3" y2="11.7" stroke="#6fcfd6"/><line class="l2" x1="44.6" y1="105.2" x2="108.3" y2="138.7" stroke="#ee8a8f"/><text class="dg" x="10" y="80">25°</text></svg><img class="sp-b" src="icons/logo.jpg" alt="勁好物理治療所"></div>
+ <div class="sp-row"><svg class="sp-a" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="30" fill="#16191e"/><g transform="rotate(-29.6 66.0 20.0)"><rect class="v" style="animation-delay:0.40s" x="54.0" y="15.0" width="24" height="10" rx="3"/></g><g transform="rotate(-27.7 73.7 33.8)"><rect class="v" style="animation-delay:0.55s" x="61.7" y="28.8" width="24" height="10" rx="3"/></g><g transform="rotate(-21.9 80.1 47.6)"><rect class="v" style="animation-delay:0.70s" x="68.1" y="42.6" width="24" height="10" rx="3"/></g><g transform="rotate(-12.3 84.5 61.4)"><rect class="v" style="animation-delay:0.85s" x="72.5" y="56.4" width="24" height="10" rx="3"/></g><g transform="rotate(-0.0 86.0 75.2)"><rect class="v" style="animation-delay:1.00s" x="74.0" y="70.2" width="24" height="10" rx="3"/></g><g transform="rotate(12.3 84.5 89.0)"><rect class="v" style="animation-delay:1.15s" x="72.5" y="84.0" width="24" height="10" rx="3"/></g><g transform="rotate(21.9 80.1 102.8)"><rect class="v" style="animation-delay:1.30s" x="68.1" y="97.8" width="24" height="10" rx="3"/></g><g transform="rotate(27.7 73.7 116.6)"><rect class="v" style="animation-delay:1.45s" x="61.7" y="111.6" width="24" height="10" rx="3"/></g><g transform="rotate(29.6 66.0 130.4)"><rect class="v" style="animation-delay:1.60s" x="54.0" y="125.4" width="24" height="10" rx="3"/></g><line class="l1" x1="44.6" y1="45.2" x2="108.3" y2="11.7" stroke="#6fcfd6"/><line class="l2" x1="44.6" y1="105.2" x2="108.3" y2="138.7" stroke="#ee8a8f"/><text class="dg" x="10" y="80">25°</text></svg><img class="sp-b" src="icons/logo.jpg" alt="勁好物理治療所"></div>
  <p class="sp-ver" id="spv"></p>
 </div>
 <div class="app">
@@ -219,7 +219,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-9</p>
+   <p class="note" id="ver">版本 2026.12.26-10</p>
   </div>
  </aside>
 </main>
@@ -796,6 +796,6 @@ setSource(dm.c,true);syncAdj();ui();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-<script>(()=>{const sp=document.getElementById('splash');if(!sp)return;document.getElementById('spv').textContent=(document.getElementById('ver')||{}).textContent||'';const go=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),450)};setTimeout(go,2000);sp.addEventListener('click',go)})()</script>
+<script>(()=>{const sp=document.getElementById('splash');if(!sp)return;document.getElementById('spv').textContent=(document.getElementById('ver')||{}).textContent||'';const go=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),650)};setTimeout(go,4400);sp.addEventListener('click',go)})()</script>
 </body>
 </html>
