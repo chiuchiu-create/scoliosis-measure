@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0d0f12;--panel:#16191e;--line:#262b33;--ink:#eef1f4;--mute:#9aa3ae;--acc:#ff5a5f;--c1:#3fd0ff;--c2:#ff7ab6;--c3:#ffc04d;--btn:#20252c}
+:root{color-scheme:dark;--bg:#0d0f12;--panel:#16191e;--line:#262b33;--ink:#eef1f4;--mute:#9aa3ae;--acc:#ff5a5f;--c1:#6fcfd6;--c2:#ee8a8f;--c3:#ffc04d;--btn:#20252c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -147,8 +147,8 @@ textarea{resize:vertical;min-height:70px;font:inherit}
 
   <div class="pane" id="p-lab" hidden>
    <div class="row" style="align-items:center">
-    <span style="flex:1;font-size:15px">下一個標籤 <b id="cur" style="color:var(--acc);font-size:22px;margin-left:6px">T1</b></span>
-    <button id="dir" style="flex:0 0 auto">往下標 ↓</button>
+    <span style="flex:1;font-size:15px">目前椎節 <b id="cur" style="color:var(--acc);font-size:22px;margin-left:6px">未選</b></span>
+    <span class="note" style="flex:0 0 auto;font-size:13px">選椎節 → 壓住夾子尾端拖曳，針尖對準</span>
    </div>
    <div id="chips"></div>
    <div class="row"><input type="text" id="ctext" maxlength="12" style="flex:1 1 0" aria-label="自訂標籤"><button id="cuse" style="flex:0 0 auto">用自訂名稱</button></div>
@@ -157,7 +157,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
     <button id="del2">刪除選取</button>
     <button id="clrb">清除標籤</button>
    </div>
-   <p class="note">點一下椎體放標籤，會自動跳到下一節。標籤可以拖曳移動。</p>
+   <p class="note">選一個椎節後會出現大頭針，壓住夾子尾端拖曳，針尖就是標記點。點已標好的椎節可以再調整；單指拖曳空白處移動畫面。</p>
   </div>
 
   <div class="pane" id="p-dist" hidden>
@@ -199,7 +199,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出標記圖片</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-6</p>
+   <p class="note" id="ver">版本 2026.12.26-7</p>
   </div>
  </aside>
 </main>
@@ -224,7 +224,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
-const COL=['#3fd0ff','#ff7ab6','#ffc04d','#9d8bff'];
+const COL=['#6fcfd6','#ee8a8f','#ffc04d','#9d8bff'],PINC='#6fcfd6';
 const NAMES=[['頸椎',['C1','C2','C3','C4','C5','C6','C7']],['胸椎',Array.from({length:12},(_,i)=>'T'+(i+1))],['腰椎',['L1','L2','L3','L4','L5']],['薦椎',['S1']]];
 const ALL=NAMES.flatMap(g=>g[1]);
 
@@ -248,7 +248,7 @@ function loadFile(f){
   const M=2600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
   const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  hist=[];fut=[];S.lines=[];S.labels=[];S.next='T1';S.down=true;S.adj={b:0,c:0,e:0,inv:false};sel=null;pending=null;
+  hist=[];fut=[];S.lines=[];S.labels=[];S.next=null;S.down=true;S.adj={b:0,c:0,e:0,inv:false};sel=null;pending=null;
   syncAdj();setSource(c,false);ui();
  };
  im.onerror=()=>{URL.revokeObjectURL(url);hint('這個檔案無法讀取，請改用 JPG 或 PNG')};
@@ -378,8 +378,8 @@ function annot(g,t,k,v){
  S.labels.forEach((b,i)=>{
   const p=t(b),s=sel&&sel.k==='lb'&&sel.i===i,ds=dstr(b),lt=ds?b.t+'  '+ds:b.t;g.font=`700 ${15*k}px "Noto Sans TC",sans-serif`;
   if(ds){const px=t(S.plumb).x;g.strokeStyle=PC;g.globalAlpha=.85;g.lineWidth=1.2*k;g.setLineDash([2*k,3*k]);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(px,p.y);g.stroke();g.setLineDash([]);g.globalAlpha=1}
-  const tw=g.measureText(lt).width,w=tw+14*k,h=24*k,x=p.x-w-12*k;
-  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x+w,p.y);g.lineTo(p.x,p.y);g.stroke();
+  const tw=g.measureText(lt).width,w=tw+14*k,h=24*k,x=p.x+12*k;
+  g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5*k;g.beginPath();g.moveTo(x,p.y);g.lineTo(p.x,p.y);g.stroke();
   g.fillStyle=s?'#ff5a5f':'rgba(255,255,255,.92)';g.beginPath();g.roundRect(x,p.y-h/2,w,h,h/2);g.fill();
   g.fillStyle=s?'#fff':'#111';g.textBaseline='middle';g.fillText(lt,x+7*k,p.y+1*k);
   g.fillStyle=s?'#ff5a5f':'#fff';g.beginPath();g.arc(p.x,p.y,4*k,0,7);g.fill();
@@ -394,8 +394,38 @@ function scene(g,v){
 }
 let raf=0;
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
+function pinIdx(){return tab==='lab'&&sel&&sel.k==='lb'&&S.labels[sel.i]?sel.i:-1}
+const PU={x:.42,y:.91};
+function pinGeo(p){const P=d=>({x:p.x+PU.x*d,y:p.y+PU.y*d});return{h:P(26),e:P(92),tl:P(104)}}
+function drawPin(g,p){
+ const {h,e,tl}=pinGeo(p),an=Math.atan2(PU.y,PU.x);
+ g.save();g.lineCap='round';
+ g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=4;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(h.x,h.y);g.stroke();
+ g.strokeStyle='#f2f2f2';g.lineWidth=1.6;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(h.x,h.y);g.stroke();
+ g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,7,0,7);g.stroke();
+ g.translate(h.x,h.y);g.rotate(an);
+ g.fillStyle='#ee8a8f';g.beginPath();g.arc(0,0,6.5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
+ g.fillStyle='rgba(22,25,30,.88)';g.strokeStyle=PINC;g.lineWidth=2;g.beginPath();g.roundRect(8,-8,70,16,8);g.fill();g.stroke();
+ g.strokeStyle='rgba(111,207,214,.7)';g.lineWidth=1.5;for(let x=22;x<=64;x+=8){g.beginPath();g.moveTo(x,-4);g.lineTo(x,4);g.stroke()}
+ g.restore();
+ g.fillStyle=PINC;g.globalAlpha=.9;g.beginPath();g.arc(tl.x,tl.y,17,0,7);g.fill();g.globalAlpha=1;
+ g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+ g.fillStyle='#fff';g.beginPath();g.arc(tl.x,tl.y,4,0,7);g.fill();
+}
+function pinHit(x,y,touch){
+ const pi=pinIdx();if(pi<0)return null;const p=T(V)(S.labels[pi]),{h,tl}=pinGeo(p);
+ if(Math.hypot(tl.x-x,tl.y-y)<(touch?32:22))return{i:pi,p};
+ const dx=tl.x-h.x,dy=tl.y-h.y,L=dx*dx+dy*dy,u=Math.max(0,Math.min(1,((x-h.x)*dx+(y-h.y)*dy)/L));
+ return Math.hypot(h.x+u*dx-x,h.y+u*dy-y)<(touch?18:12)?{i:pi,p}:null;
+}
+function pick(n){
+ let i=S.labels.findIndex(b=>b.t===n);
+ if(i<0){push();const c=toImg(W/2-30,H*.4);if(src){c.x=Math.max(0,Math.min(src.width,c.x));c.y=Math.max(0,Math.min(src.height,c.y))}S.labels.push({...c,t:n});i=S.labels.length-1}
+ S.next=n;sel={k:'lb',i};ui();
+}
 function paint(){
  ctx.setTransform(dpr,0,0,dpr,0,0);scene(ctx,V);
+ if(!geo&&src){const pi=pinIdx();if(pi>=0)drawPin(ctx,T(V)(S.labels[pi]))}
  if(loupe){
   const R=Math.min(70,W/5),Z=2.6,cx=loupe.x<W/2?W-R-12:R+12,cy=R+12,ip=toImg(loupe.x,loupe.y);
   const v2={s:V.s*Z,x:cx-ip.x*V.s*Z,y:cy-ip.y*V.s*Z};
@@ -418,7 +448,7 @@ function hit(x,y,touch){
  S.lines.forEach((l,i)=>{for(const e of ['a','b']){if(i===pending&&e==='b')continue;const p=t(l[e]),d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best={k:'pt',li:i,e}}}});
  if(best)return best;
  if(tab==='lab'||tab==='out'||tab==='img'||tab==='cobb'){
-  S.labels.forEach((b,i)=>{const p=t(b);if(x>p.x-70&&x<p.x+R&&Math.abs(y-p.y)<(touch?20:14)){const d=Math.abs(p.x-x);if(!best||d<bd){bd=d;best={k:'lb',i}}}});
+  S.labels.forEach((b,i)=>{const p=t(b);if(x>p.x-R&&x<p.x+110&&Math.abs(y-p.y)<(touch?20:14)){const d=Math.abs(p.x-x);if(!best||d<bd){bd=d;best={k:'lb',i}}}});
   if(best)return best;
  }
  S.lines.forEach((l,i)=>{if(i===pending)return;const a=t(l.a),b=t(l.b),dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/L)),d=Math.hypot(a.x+u*dx-x,a.y+u*dy-y);if(d<(touch?18:10)&&(!best||d<bd)){bd=d;best={k:'ln',li:i}}});
@@ -442,6 +472,7 @@ cv.addEventListener('pointerdown',e=>{
  const bh=boxes.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
  if(bh&&pending===null){openRn(bh.i);return}
  if(e.button===1||e.button===2||space||panOn){drag={k:'pan',sx:p.x,sy:p.y,v:{...V}};return}
+ if(tab==='lab'){const ph=pinHit(p.x,p.y,touch);if(ph){drag={k:'pin',i:ph.i,ox:ph.p.x-p.x,oy:ph.p.y-p.y,sx:p.x,sy:p.y,moved:false,orig:JSON.parse(snap()),touch};loupe=ph.p;draw();return}}
  if(tab==='dist'){
   const t=T(V);
   if(S.calL){for(const e2 of['a','b']){const q=t(S.calL[e2]);if(Math.hypot(q.x-p.x,q.y-p.y)<(touch?26:14)){drag={k:'cal',e:e2,sx:p.x,sy:p.y,moved:false,orig:JSON.parse(snap()),touch};loupe=p;return}}}
@@ -460,7 +491,7 @@ cv.addEventListener('pointerdown',e=>{
   drag={k:'pt',li,e:'b',sx:p.x,sy:p.y,moved:true,create:true,touch};loupe=p;ui();return;
  }
  if(tab==='lab'){
-  sel=null;drag={k:'labtap',sx:p.x,sy:p.y,v:{...V},moved:false,touch};ui();return;
+  drag={k:'labtap',sx:p.x,sy:p.y,v:{...V},moved:false,touch};return;
  }
  sel=null;drag={k:'pan',sx:p.x,sy:p.y,v:{...V}};ui();
 });
@@ -480,6 +511,7 @@ cv.addEventListener('pointermove',e=>{
  const ip=toImg(p.x,p.y);
  if(drag.k==='pt'){S.lines[drag.li][drag.e]=ip;loupe=p}
  else if(drag.k==='lb'){const b=S.labels[drag.i];b.x=ip.x;b.y=ip.y}
+ else if(drag.k==='pin'){const q={x:p.x+drag.ox,y:p.y+drag.oy},ii=toImg(q.x,q.y),b=S.labels[drag.i];b.x=ii.x;b.y=ii.y;loupe=q}
  else if(drag.k==='plumb'){S.plumb={x:ip.x,y:ip.y}}
  else if(drag.k==='cal'){S.calL[drag.e]=ip;loupe=p}
  else if(drag.k==='ln'){const o=drag.orig.lines[drag.li],ux=dx/V.s,uy=dy/V.s;S.lines[drag.li]={...o,a:{x:o.a.x+ux,y:o.a.y+uy},b:{x:o.b.x+ux,y:o.b.y+uy}}}
@@ -490,8 +522,7 @@ function end(e){
  if(pinch){if(pointers.size<2)pinch=null;return}
  if(drag&&drag.create){const l=S.lines[drag.li],t=T(V),a=t(l.a),b=t(l.b);if(Math.hypot(a.x-b.x,a.y-b.y)<12){pending=drag.li;sel=null}}
  if(drag&&drag.k==='labtap'&&!drag.moved&&tab==='lab'){
-  push();const ip=toImg(drag.sx,drag.sy);S.labels=S.labels.filter(b=>b.t!==S.next);S.labels.push({...ip,t:S.next});
-  sel={k:'lb',i:S.labels.length-1};advance();
+  sel=null;S.next=null;
  }
  drag=null;loupe=null;ui();
 }
@@ -504,11 +535,10 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(!src)return;const p=pos(e)
 function advance(){const i=ALL.indexOf(S.next);if(i<0)return;const j=i+(S.down?1:-1);if(j>=0&&j<ALL.length)S.next=ALL[j]}
 function chips(){
  const used=new Set(S.labels.map(b=>b.t));
- $('chips').innerHTML=NAMES.map(([g,ns])=>`<p class="grp">${g}</p><div class="chips" style="margin-top:10px">${ns.map(n=>`<button data-n="${n}" class="${n===S.next?'on':used.has(n)?'used':''}">${n}</button>`).join('')}</div>`).join('');
- $('cur').textContent=S.next;$('dir').textContent=S.down?'往下標 ↓':'往上標 ↑';
+ $('chips').innerHTML=NAMES.map(([g,ns])=>`<p class="grp">${g}</p><div class="chips" style="margin-top:10px">${ns.map(n=>`<button data-n="${n}" class="${pinIdx()>=0&&n===S.labels[sel.i].t?'on':used.has(n)?'used':''}">${n}</button>`).join('')}</div>`).join('');
+ const pi=pinIdx();$('cur').textContent=pi>=0?S.labels[pi].t:'未選';
 }
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.next=b.dataset.n;chips()}});
-$('dir').onclick=()=>{S.down=!S.down;chips()};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.n)});
 
 /* ---------- ui ---------- */
 let hintT=0;
@@ -519,7 +549,7 @@ function ui(){
  $('mlist').innerHTML=ps.length?ps.map((p,i)=>`<button class="meas" data-i="${i}"><b style="color:${COL[i%COL.length]}">${p.deg.toFixed(1)}°</b><span>${esc(labelName(i))} <svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button>`).join('')
   :`<p class="empty">${done().length===1?'再畫第二條線，就會顯示 Cobb 角':'畫兩條線（上端椎上緣、下端椎下緣）即可算出 Cobb 角'}</p>`;
  const h=locked?'已鎖定：只能縮放與移動畫面':geo?(geo.mode==='crop'?'拖曳白框的角裁切，拖框內移動':'拖曳四個藍點做梯形微調'):!src?'請按右上角「上傳影像」':demo&&!hist.length?'這是示範影像，可直接試拖曳端點，或上傳自己的 X 光':
-  panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?`點一下椎體放上「${S.next}」，拖曳可移動畫面`:tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
+  panOn?'單指拖曳移動畫面':tab==='cobb'?(pending!==null?'再點一下放第二個端點':'在終板上拖曳畫線，或點兩下放兩個端點'):tab==='lab'?(pinIdx()>=0?'壓住夾子尾端拖曳，讓針尖對準椎體':'先在下方選一個椎節'):tab==='dist'?(calMode?'在 X 光的尺上，拖出一段已知長度':S.plumb?'左右拖曳垂直線（或拖黃點）調整位置':'打開「顯示垂直線」'):'雙指或滾輪縮放，拖曳移動畫面';
  $('res').style.display=geo?'none':'';$('lk').style.display=geo?'none':'';
  const hn=$('hint'),np=ps.length>0;hn.textContent=h;
  hn.hidden=geo?true:locked?!!drag:!!drag||!!pinch||(np&&pending===null&&tab==='cobb'&&!panOn)||(np&&(tab==='img'||tab==='out')&&!panOn)||(tab==='dist'&&!calMode&&!!S.plumb&&np);
@@ -553,7 +583,7 @@ function nudge(dx,dy,big){
 $('undo').onclick=$('undo2').onclick=undo;$('redo').onclick=redo;
 $('del').onclick=$('del2').onclick=delSel;
 $('clrl').onclick=()=>{if(!S.lines.length)return;push();S.lines=[];pending=null;sel=null;ui()};
-$('clrb').onclick=()=>{if(!S.labels.length)return;push();S.labels=[];S.next='T1';sel=null;ui()};
+$('clrb').onclick=()=>{if(!S.labels.length)return;push();S.labels=[];S.next=null;sel=null;ui()};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let rnI=-1;
 function openRn(i){const p=pairs()[i];if(!p)return;rnI=i;$('rni').value=p.l1.name||'';$('rn').hidden=false;setTimeout(()=>{$('rni').focus();$('rni').select()},50)}
@@ -735,12 +765,12 @@ $('plS1').onclick=()=>plAt('S1');$('plC7').onclick=()=>plAt('C7');
 $('showD').onchange=e=>{S.showD=e.target.checked;ui()};
 $('calb').onclick=()=>{calMode=!calMode;ui()};
 $('calLen').addEventListener('input',e=>{S.calLen=+e.target.value||0;ui()});
-$('cuse').onclick=()=>{const v=$('ctext').value.trim();if(v){S.next=v;chips()}};
+$('cuse').onclick=()=>{const v=$('ctext').value.trim();if(v)pick(v)};
 try{for(const id of['tname','unit']){const v=localStorage.getItem('cobb_'+id);if(v!==null)$(id).value=v;$(id).addEventListener('input',e=>{try{localStorage.setItem('cobb_'+id,e.target.value)}catch(_){}})}}catch(_){}
 
 /* ---------- start ---------- */
 new ResizeObserver(resize).observe(stage);
-const dm=makeDemo();S.lines=dm.lines;S.labels=dm.labels;S.next='T6';
+const dm=makeDemo();S.lines=dm.lines;S.labels=dm.labels;S.next=null;
 setSource(dm.c,true);syncAdj();ui();
 }
 </script>
