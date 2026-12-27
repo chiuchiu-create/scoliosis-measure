@@ -257,7 +257,6 @@ textarea{resize:vertical;min-height:70px;font:inherit}
  <div class="fl"><label>性別</label><div class="row seg" id="pfs"><button type="button" data-v="M">男</button><button type="button" data-v="F">女</button></div></div>
  <div class="fl"><label for="pfb">生日</label><input type="date" id="pfb"></div>
  <div class="fl"><label for="pfd">初診日期</label><input type="date" id="pfd"></div>
- <div class="fl"><label for="pfr">Risser 分級</label><select id="pfr"><option value="">未評估</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
  <div class="row"><button type="button" id="pfq">取消</button><button class="pri" type="submit">儲存</button></div>
  <button type="button" id="pfx" class="dng">刪除這位個案</button>
 </form></div>
@@ -367,6 +366,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <div class="fl"><label for="pname">個案姓名</label><input type="text" id="pname" autocomplete="off"></div>
    <div class="fl"><label for="bday">個案生日</label><input type="date" id="bday"><p class="note" id="agev"></p></div>
    <div class="fl"><label for="xdate">X 光拍攝日期</label><input type="date" id="xdate"></div>
+   <div class="fl" id="xrsf"><label for="xrs">Risser 分級（這張 X 光）</label><select id="xrs"><option value="">未評估</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
    <div class="fl"><label for="tname">治療師姓名</label><input type="text" id="tname" autocomplete="off"></div>
    <div class="fl"><label for="unit">測量單位</label><input type="text" id="unit" value="勁好物理治療所"></div>
    <label for="memo" class="grp" style="margin:0">備註（會印在圖片下方）</label>
@@ -374,7 +374,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.27-54 測試版</p>
+   <p class="note" id="ver">版本 2026.12.27-55 測試版</p>
   </div>
  </aside>
 </main>
@@ -391,7 +391,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
  <div class="box"><b>這張要怎麼放？</b><div id="updb" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" id="updq">取消</button></div>
 </div>
 <div id="dtd" class="modal" hidden>
- <form class="box" id="dtf"><b>這張 X 光的拍攝日期</b><label class="dpick"><span id="dtl">點這裡選日期</span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="dti" aria-label="X 光拍攝日期"></label><p class="note">之後也可以在「儲存」分頁修改。</p><div class="row"><button type="button" id="dtx">略過</button><button class="pri" type="submit">確定</button></div></form>
+ <form class="box" id="dtf"><b>這張 X 光的拍攝日期</b><label class="dpick"><span id="dtl">點這裡選日期</span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="dti" aria-label="X 光拍攝日期"></label><div class="fl"><label for="dtr">Risser 分級（不確定可先略過）</label><select id="dtr"><option value="">未評估</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><p class="note">之後也可以在「儲存」分頁修改。</p><div class="row"><button type="button" id="dtx">略過</button><button class="pri" type="submit">確定</button></div></form>
 </div>
 <div id="dlg" hidden>
  <div class="box">
@@ -749,7 +749,7 @@ function ui(){
  if(tab==='dist')distUI();
  ageUI();
  if(prev){$('lk').style.display='none';$('hint').hidden=true;for(const id of['slots','cbt']){const e=$(id);if(e)e.hidden=true}}
- cmpBtns();if(tab==='cmp')cmpUI();bindUI();
+ cmpBtns();if(tab==='cmp')cmpUI();bindUI();$('xrs').value=S.risser||'';
  draw();
 }
 function setTab(t){
@@ -812,6 +812,7 @@ $('rst').onclick=()=>{S.adj={b:0,c:0,e:0,inv:false};syncAdj();qAdj()};
 $('rot').onclick=rotate;$('flip').onclick=flip;
 $('memo').addEventListener('input',e=>S.memo=e.target.value);
 $('xdate').addEventListener('input',e=>{xd=e.target.value;renderSlots()});
+$('xrs').addEventListener('change',e=>{S.risser=e.target.value;ui()});
 
 /* ---------- export ---------- */
 let dl=null,outBlob=null,outUrl=null,outName='Cobb';
@@ -823,7 +824,7 @@ function infoLines(){
  const lines=[ps.length?ps.map((p,i)=>labelName(i)+'  '+p.deg.toFixed(1)+'°').join('　　'):'未量測 Cobb 角'];
  const d=new Date(),md=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
  const i1=[iv('pname')&&'個案：'+iv('pname'),pt&&SEX[pt.sex]&&'性別：'+SEX[pt.sex],bd&&'生日：'+fd(bd)+(ag?'（'+ag+'）':'')].filter(Boolean).join('　　');
- const i2=[iv('xdate')&&'X 光日期：'+fd(iv('xdate')),$('stamp').checked&&'量測日期：'+md].filter(Boolean).join('　　');
+ const i2=[iv('xdate')&&'X 光日期：'+fd(iv('xdate')),S.risser&&'Risser：'+S.risser,$('stamp').checked&&'量測日期：'+md].filter(Boolean).join('　　');
  const i3=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');
  for(const x of[i1,i2,i3])if(x)lines.push(x);
  if(S.plumb&&S.labels.some(b=>!b.nd))lines.push('距垂直線　'+[...S.labels].filter(b=>!b.nd).sort((a,b)=>a.y-b.y).map(b=>b.t+' '+dstr(b,true)).join('　'));
@@ -889,7 +890,7 @@ function prevMove(p){
 }
 function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
 var outCmp=false;
-function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('outcmp').hidden=!outCmp;if(typeof renderSlots==='function')renderSlots();if(outCmp)fitCmp();else{fit();draw()}}
+function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('xrsf').hidden=outCmp;$('outcmp').hidden=!outCmp;if(typeof renderSlots==='function')renderSlots();if(outCmp)fitCmp();else{fit();draw()}}
 $('save').onclick=()=>prevStart(outCmp?1:0);
 $('outback').onclick=()=>setTab('cmp');
 $('pvq').onclick=prevEnd;
@@ -1134,8 +1135,8 @@ function buildCmp(){
  g.fillStyle='#fff';g.textBaseline='top';L.forEach((o,i)=>{g.font=`${o.b?700:400} ${o.b?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(o.t,fs,fs*.9+i*fs*1.6)});
  g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,fh-fs*1.25);
  g.fillStyle='#2a3039';g.fillRect(0,fh-2,Wt,2);
- let ox=0;d.o.forEach((si,j)=>{let sxd='';withSlot(si,()=>{sxd=xd;const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,top,ws[j],Ht);const k=sc[j],x0=ox;g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();exRec=[];clipL=x0;annot(g,p=>({x:x0+p.x*k,y:top+p.y*k}),Math.max(ws[j],Ht)/900);rects=rects.concat(tagR(exRec,k));exRec=null;clipL=0;g.restore();sel=sv;pending=pv2});
-  const ag=ageStr(bd,sxd);g.fillStyle='#fff';g.font=`700 ${fs*1.25}px "Noto Sans TC",sans-serif`;g.textBaseline='middle';g.textAlign='center';g.fillText(d.names[j],ox+ws[j]/2,fh+th*(ag?.36:.5));
+ let ox=0;d.o.forEach((si,j)=>{let sxd='',srs='';withSlot(si,()=>{sxd=xd;srs=S.risser||'';const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,top,ws[j],Ht);const k=sc[j],x0=ox;g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();exRec=[];clipL=x0;annot(g,p=>({x:x0+p.x*k,y:top+p.y*k}),Math.max(ws[j],Ht)/900);rects=rects.concat(tagR(exRec,k));exRec=null;clipL=0;g.restore();sel=sv;pending=pv2});
+  const ag=[ageStr(bd,sxd),srs&&'Risser '+srs].filter(Boolean).join(' · ');g.fillStyle='#fff';g.font=`700 ${fs*1.25}px "Noto Sans TC",sans-serif`;g.textBaseline='middle';g.textAlign='center';g.fillText(d.names[j],ox+ws[j]/2,fh+th*(ag?.36:.5));
   if(ag){g.fillStyle='#b8c0c9';g.font=`${fs*.9}px "Noto Sans TC",sans-serif`;g.fillText(ag,ox+ws[j]/2,fh+th*.74)}g.textAlign='left';ox+=ws[j]+gp});
  return{c,rects};
 }
@@ -1158,8 +1159,8 @@ $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(caseNew){c
 function dtLabel(){const v=$('dti').value;$('dtl').textContent=v?fmtD(v):'點這裡選日期';$('dti').parentNode.classList.toggle('empty',!v)}
 $('dti').addEventListener('input',dtLabel);$('dti').addEventListener('change',dtLabel);
 $('dti').addEventListener('click',e=>{try{e.target.showPicker()}catch(_){}});
-function askDate(){$('dti').value=xd||'';dtLabel();$('dtd').hidden=false}
-$('dtf').addEventListener('submit',e=>{e.preventDefault();xd=$('dti').value;$('xdate').value=xd;$('dtd').hidden=true;ui()});
+function askDate(){$('dti').value=xd||'';$('dtr').value=S.risser||'';dtLabel();$('dtd').hidden=false}
+$('dtf').addEventListener('submit',e=>{e.preventDefault();xd=$('dti').value;S.risser=$('dtr').value;$('xdate').value=xd;$('dtd').hidden=true;ui()});
 $('dtx').onclick=()=>$('dtd').hidden=true;
 function cmpSlotAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return o[j]}return -1}
 $('cmpt').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addSlot(+b.dataset.add)});
@@ -1180,7 +1181,8 @@ function persist(){if(!persisted&&navigator.storage&&navigator.storage.persist){
 async function loadAll(){try{[PTS,RECS]=await Promise.all([dbAll('pts'),dbAll('recs')])}catch(e){PTS=[];RECS=[];toast('這個環境無法存取個案資料')}}
 const recsOf=id=>RECS.filter(r=>r.pid===id).sort((a,b)=>(b.xd||'').localeCompare(a.xd||'')||b.created-a.created);
 const hasR=p=>p.risser!==''&&p.risser!=null;
-function ptMeta(p){const a=p.bday&&ageStr(p.bday);return[SEX[p.sex],a?a.split(' 歲')[0]+' 歲':'',hasR(p)?'Risser '+p.risser:''].filter(Boolean).join(' · ')}
+function lastR(p){const r=recsOf(p.id).find(hasR);return r?{v:String(r.risser),d:r.xd}:hasR(p)?{v:String(p.risser),d:''}:null}
+function ptMeta(p){const a=p.bday&&ageStr(p.bday);return[SEX[p.sex],a?a.split(' 歲')[0]+' 歲':'',(lastR(p)?'Risser '+lastR(p).v:'')].filter(Boolean).join(' · ')}
 const cvs=cs=>cs&&cs.length?cs.map(c=>esc(c.name)+' <b>'+(+c.deg).toFixed(1)+'°</b>').join('　'):'未量測 Cobb 角';
 function renderHome(){
  $('hv-list').hidden=hv!=='list';$('hv-pt').hidden=hv!=='pt';
@@ -1192,8 +1194,8 @@ function renderHome(){
  }else{
   const p=PTS.find(x=>x.id===hp);if(!p){hv='list';renderHome();return}
   const rs=recsOf(p.id);rsel=rsel.filter(id=>rs.some(r=>r.id===id));if(!rs.length)rdel=false;
-  $('pinfo').innerHTML=`<b class="pn">${esc(p.name)}</b><div class="kv">${[['性別',SEX[p.sex]||'—'],['生日',p.bday?fmtD(p.bday)+(ageStr(p.bday)?'（'+ageStr(p.bday)+'）':''):'—'],['初診日期',p.first?fmtD(p.first):'—'],['Risser 分級',hasR(p)?String(p.risser):'未評估']].map(([k,v])=>`<span>${k}</span><b>${esc(v)}</b>`).join('')}</div>`;
-  $('rlist').innerHTML=rs.length?rs.map(r=>{const on=rsel.includes(r.id),ag=r.xd&&p.bday?ageStr(p.bday,r.xd):'';return`<div class="rc${on&&!rdel?' on':''}"><button class="ro" data-r="${esc(r.id)}">${r.thumb?`<img src="${esc(r.thumb)}" alt="">`:'<span class="ph"></span>'}<span class="pm"><b>${r.xd?fmtD(r.xd):'未填日期'}</b><small>${ag?'拍攝時 '+ag:'&nbsp;'}</small><small class="cv">${cvs(r.curves)}</small></span></button>${rdel?`<button class="rx" data-x="${esc(r.id)}">刪除</button>`:rs.length>1?`<button class="rk" data-k="${esc(r.id)}" aria-pressed="${on}" aria-label="選取來比較">${on?'✓':''}</button>`:''}</div>`}).join('')
+  $('pinfo').innerHTML=`<b class="pn">${esc(p.name)}</b><div class="kv">${[['性別',SEX[p.sex]||'—'],['生日',p.bday?fmtD(p.bday)+(ageStr(p.bday)?'（'+ageStr(p.bday)+'）':''):'—'],['初診日期',p.first?fmtD(p.first):'—'],['Risser 分級',lastR(p)?lastR(p).v+(lastR(p).d?'（'+fmtD(lastR(p).d)+' X 光）':''):'未評估']].map(([k,v])=>`<span>${k}</span><b>${esc(v)}</b>`).join('')}</div>`;
+  $('rlist').innerHTML=rs.length?rs.map(r=>{const on=rsel.includes(r.id),ag=r.xd&&p.bday?ageStr(p.bday,r.xd):'';return`<div class="rc${on&&!rdel?' on':''}"><button class="ro" data-r="${esc(r.id)}">${r.thumb?`<img src="${esc(r.thumb)}" alt="">`:'<span class="ph"></span>'}<span class="pm"><b>${r.xd?fmtD(r.xd):'未填日期'}</b><small>${[ag&&'拍攝時 '+ag,hasR(r)&&'Risser '+r.risser].filter(Boolean).join(' · ')||'&nbsp;'}</small><small class="cv">${cvs(r.curves)}</small></span></button>${rdel?`<button class="rx" data-x="${esc(r.id)}">刪除</button>`:rs.length>1?`<button class="rk" data-k="${esc(r.id)}" aria-pressed="${on}" aria-label="選取來比較">${on?'✓':''}</button>`:''}</div>`}).join('')
    :'<div class="hempty">還沒有 X 光紀錄<br><small>按上方「新增 X 光」開始量測</small></div>';
   $('rcmp').disabled=rsel.length!==2;$('rcmp').textContent=rsel.length===2?'比較選取的兩次':`點右邊方框，選兩次紀錄來比較（${rsel.length}/2）`;
   $('cmpbar').hidden=rs.length<2||rdel;$('rdel').hidden=!rs.length;$('rdel').textContent=rdel?'完成':'刪除紀錄';$('rdel').classList.toggle('on',rdel);
@@ -1221,12 +1223,12 @@ function ask(title,msg,btns){return new Promise(res=>{$('cfmt').textContent=titl
 /* patient form */
 let pfSex='',pfId=null;
 function segUI(){$('pfs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===pfSex))}
-function openPf(p){pfId=p?p.id:null;$('pft').textContent=p?'編輯個案資料':'新增個案';$('pfn').value=p?p.name:'';pfSex=p?p.sex||'':'';$('pfb').value=p?p.bday||'':'';$('pfd').value=p?p.first||'':today();$('pfr').value=p&&hasR(p)?String(p.risser):'';$('pfx').hidden=!p;segUI();$('pf').hidden=false;if(!p)setTimeout(()=>$('pfn').focus(),60)}
+function openPf(p){pfId=p?p.id:null;$('pft').textContent=p?'編輯個案資料':'新增個案';$('pfn').value=p?p.name:'';pfSex=p?p.sex||'':'';$('pfb').value=p?p.bday||'':'';$('pfd').value=p?p.first||'':today();$('pfx').hidden=!p;segUI();$('pf').hidden=false;if(!p)setTimeout(()=>$('pfn').focus(),60)}
 $('pfs').onclick=e=>{const b=e.target.closest('button');if(b){pfSex=pfSex===b.dataset.v?'':b.dataset.v;segUI()}};
 $('pfq').onclick=()=>$('pf').hidden=true;
 $('hadd').onclick=()=>openPf(null);$('pedit').onclick=()=>openPf(PTS.find(x=>x.id===hp));
 $('pff').addEventListener('submit',async e=>{e.preventDefault();const name=$('pfn').value.trim();if(!name){$('pfn').focus();$('pfn').placeholder='請輸入姓名';return}
- const old=pfId&&PTS.find(x=>x.id===pfId),now=Date.now(),p={...(old||{id:nid(),created:now}),name,sex:pfSex,bday:$('pfb').value,first:$('pfd').value,risser:$('pfr').value,updated:now};
+ const old=pfId&&PTS.find(x=>x.id===pfId),now=Date.now(),p={...(old||{id:nid(),created:now}),name,sex:pfSex,bday:$('pfb').value,first:$('pfd').value,updated:now};
  try{await dbRun(['pts'],'readwrite',t=>t.objectStore('pts').put(p));persist()}catch(_){toast('存檔失敗：這個環境無法儲存資料');return}
  $('pf').hidden=true;await loadAll();hp=p.id;hv='pt';if(!old){rsel=[];rdel=false}renderHome();toast(old?'已更新個案資料':'已新增個案')});
 $('pfx').onclick=async()=>{const p=PTS.find(x=>x.id===pfId);if(!p)return;const rs=recsOf(p.id);
@@ -1260,7 +1262,7 @@ async function saveCase(){
   const now=Date.now(),jobs=ids.map(i=>{const s=slotGet(i);return{s,S:JSON.stringify(s.S),xd:s.xd||'',curves:withSlot(i,()=>pairs().map((p,j)=>({name:labelName(j),deg:+p.deg.toFixed(2)}))),thumb:thumbSmall(s.proc),newImg:!s.rec||s.rec.src!==s.src,id:s.rec?s.rec.id:nid(),created:s.rec?s.rec.created:now}});
   for(const j of jobs)if(j.newImg){j.blob=await new Promise(r=>j.s.src.toBlob(r,'image/jpeg',.92));if(!j.blob)throw new Error('blob')}
   const np={...pt,updated:now};
-  await dbRun(['recs','imgs','pts'],'readwrite',t=>{for(const j of jobs){t.objectStore('recs').put({id:j.id,pid:pt.id,xd:j.xd,S:j.S,curves:j.curves,thumb:j.thumb,created:j.created,updated:now});if(j.blob)t.objectStore('imgs').put({id:j.id,blob:j.blob})}t.objectStore('pts').put(np)});
+  await dbRun(['recs','imgs','pts'],'readwrite',t=>{for(const j of jobs){t.objectStore('recs').put({id:j.id,pid:pt.id,xd:j.xd,risser:JSON.parse(j.S).risser||'',S:j.S,curves:j.curves,thumb:j.thumb,created:j.created,updated:now});if(j.blob)t.objectStore('imgs').put({id:j.id,blob:j.blob})}t.objectStore('pts').put(np)});
   pt=np;
   for(const j of jobs){const r={id:j.id,src:j.s.src,sig:sigOf(JSON.parse(j.S),j.xd),created:j.created};if(src===j.s.src)rec=r;else{const k=slots.findIndex(o=>o&&o.src===j.s.src);if(k>=0)slots[k].rec=r}}
   persist();hint(jobs.length>1?'兩張都已存檔':'已存檔');return true;
@@ -1290,7 +1292,7 @@ $('bkx').onclick=async()=>{
 };
 const ds=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
 const cleanP=p=>({id:String(p.id),name:String(p.name||'').slice(0,30),sex:p.sex==='M'||p.sex==='F'?p.sex:'',bday:ds(p.bday),first:ds(p.first),risser:/^[0-5]$/.test(String(p.risser))?String(p.risser):'',created:+p.created||Date.now(),updated:+p.updated||Date.now()});
-const cleanR=r=>({id:String(r.id),pid:String(r.pid),xd:ds(r.xd),S:typeof r.S==='string'?r.S:'{}',curves:Array.isArray(r.curves)?r.curves.map(c=>({name:String(c&&c.name||''),deg:+(c&&c.deg)||0})):[],thumb:typeof r.thumb==='string'&&r.thumb.startsWith('data:image/')?r.thumb:'',created:+r.created||Date.now(),updated:+r.updated||Date.now()});
+const cleanR=r=>({id:String(r.id),pid:String(r.pid),xd:ds(r.xd),risser:/^[0-5]$/.test(String(r.risser))?String(r.risser):'',S:typeof r.S==='string'?r.S:'{}',curves:Array.isArray(r.curves)?r.curves.map(c=>({name:String(c&&c.name||''),deg:+(c&&c.deg)||0})):[],thumb:typeof r.thumb==='string'&&r.thumb.startsWith('data:image/')?r.thumb:'',created:+r.created||Date.now(),updated:+r.updated||Date.now()});
 $('bki').onclick=()=>$('bkf').click();
 $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const d=JSON.parse(await f.text());if(!d||d.app!=='jinhao-scoliosis'||!Array.isArray(d.pts))throw 0;
