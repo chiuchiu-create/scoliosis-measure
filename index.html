@@ -470,7 +470,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-89</p>
+   <p class="note nci" id="ver">版本 2026.12.28-90</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1043,7 +1043,7 @@ $('fnok').onclick=async()=>{if(!prev)return;const P=prev;if(P.dirty)prevRender()
  const fresh=p&&P.saved!==c;P.saved=c;let meta=null;
  if(fresh){if(P.cmp){const d=cmpData();meta={kind:'c',label:d?d.names.join(' → '):''}}else meta={kind:'s',label:'X 光 '+(xd?fmtD(xd):'未填日期')}}
  const sh=shareOut(t=>hint(t));
- if(fresh){let ok=true;if(dirtyList().length)ok=await saveCase();const so=await saveOut(p,b,c,meta);hint(so?(ok?'已存檔，圖片也存到「輸出紀錄」':'圖片已存到「輸出紀錄」，紀錄存檔失敗'):'圖片沒有存到輸出紀錄')}
+ if(fresh){let ok=true;if(!P.cmp&&dirtyList().length)ok=await saveCase();const so=await saveOut(p,b,c,meta);hint(so?(P.cmp?'圖片已存到「輸出紀錄」':ok?'已存檔，圖片也存到「輸出紀錄」':'圖片已存到「輸出紀錄」，紀錄存檔失敗'):'圖片沒有存到輸出紀錄')}
  await sh};
 $('fntg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!prev||b.disabled)return;const k=b.dataset.k;prev.show[k]=!prev.show[k];finUI();prev.dirty=true;draw();requestAnimationFrame(finBlob)};$('cback').onclick=()=>{if(cmpFlow)$('hb').click();else setTab('cobb')};
 $('pvq').onclick=prevEnd;
@@ -1493,7 +1493,7 @@ $('svb').onclick=()=>saveCase();
 $('hb').onclick=()=>leaveWork(false);$('hl').onclick=()=>leaveWork(true);
 async function leaveWork(toList){
  if(geo){hint('請先套用或取消裁切');return}
- if(cmpFlow&&pt){if(dirtyList().length){const a=await ask('標籤位置還沒存','在比較圖調整過的標籤位置還沒存回紀錄。',[['存檔後返回','save',2],['不存檔，直接返回','drop'],['取消']]);if(!a)return;if(a==='save'&&!await saveCase())return}if(toList)hv='list';else{hv='pt';hp=pt.id}pt=null;resetWork();ui();showHome(true);return}
+ if(cmpFlow&&pt){if(toList)hv='list';else{hv='pt';hp=pt.id}pt=null;resetWork();ui();showHome(true);return}
  if(pt&&dirtyList().length){const a=await ask('還沒存檔','這次的修改還沒存到「'+pt.name+'」的紀錄。',[['存檔後返回','save',2],['不存檔，直接返回','drop'],['取消']]);if(!a)return;if(a==='save'&&!await saveCase())return}
  else if(!pt&&[0,1].some(i=>{const s=slotGet(i);return s&&s.src&&!s.demo})){if(await ask('離開「只繪圖不建檔」？','這次不會存檔，離開後這次的標記會消失。',[['離開','go',1],['取消']])!=='go')return}
  if(pt&&!toList){hv='pt';hp=pt.id}else hv='list';pt=null;resetWork();ui();showHome(true);
