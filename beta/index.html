@@ -248,6 +248,8 @@ body.cmpflow nav,body.cmpflow #svb,body.cmpflow #upb,body.cmpflow .app>header h1
 .lgi{width:116px;height:60px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;padding:4px}
 .lgi img{max-width:100%;max-height:100%;display:block}
 .lgi.no{background:transparent;border:1px dashed #3a414b;color:var(--mute);font-size:12px}
+.lgi.tr{background:#3a3f47 repeating-conic-gradient(#4a5059 0 25%,transparent 0 50%) 0 0/12px 12px}
+.lgbg button{min-height:34px;font-size:13px;padding:0 10px}
 #lgcv{width:100%;aspect-ratio:4/3;border-radius:10px;touch-action:none;display:block;background:#2b2f36}
 .tgr{display:flex;gap:6px;align-items:center}.tgr input{flex:1;min-width:0}.tgr button{flex:0 0 auto}
 .tg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -317,7 +319,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <div class="row"><button type="button" id="ufq" style="flex:1">取消</button><button class="pri" type="button" id="ufok" style="flex:1">儲存</button></div>
 </div></div>
 <div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
-<div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><p class="note">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
+<div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><label class="sw">去除背景色<input type="checkbox" id="lgk"></label><div class="sl" id="lgtr" hidden><label for="lgt">去背程度</label><input type="range" id="lgt" min="4" max="140" step="1" value="40"><output id="olgt">40</output></div><p class="note" id="lgn">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
 <input id="lgf" type="file" accept="image/*">
 <div class="app">
 <header>
@@ -439,7 +441,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-66 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-67 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -889,7 +891,7 @@ function osxUI(){$('osx').querySelectorAll('button').forEach(b=>b.classList.togg
 $('osx').onclick=e=>{const b=e.target.closest('button');if(b){outSex=outSex===b.dataset.v?'':b.dataset.v;osxUI();if(prev)prev.dirty=true}};
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function logoBox(im,mw,mh){const a=im.naturalWidth/im.naturalHeight;let w=mw,h=w/a;if(h>mh){h=mh;w=h*a}return{w,h}}
-function drawLogo(g,im,x,y,b){const p=Math.max(4,Math.min(b.w,b.h)*.08);g.fillStyle='#fff';rrect(g,x-p,y-p,b.w+p*2,b.h+p*2,p*1.2);g.fill();g.imageSmoothingQuality='high';g.drawImage(im,x,y,b.w,b.h)}
+function drawLogo(g,im,x,y,b){const p=Math.max(4,Math.min(b.w,b.h)*.08),cs=curSite();if(!(cs&&cs.bg==='t')){g.fillStyle='#fff';rrect(g,x-p,y-p,b.w+p*2,b.h+p*2,p*1.2);g.fill()}g.imageSmoothingQuality='high';g.drawImage(im,x,y,b.w,b.h)}
 function ageUI(){const b=$('bday').value,x=outCmp?'':$('xdate').value,a=ageStr(b,x);$('agev').textContent=a?(x?'拍 X 光時 ':'目前 ')+a:''}
 $('bday').addEventListener('input',ageUI);$('xdate').addEventListener('input',ageUI);
 function infoLines(){
@@ -1435,7 +1437,7 @@ $('hb').onclick=async()=>{
 $('hquick').onclick=()=>{pt=null;resetWork();const dm=makeDemo();S.lines=dm.lines;S.labels=dm.labels;S.next=null;setSource(dm.c,true);showHome(false);setTab('cobb')};
 /* user profile (使用者基本資料) */
 let PROF={name:'',title:'',sites:[]},UF=null,LGI={},LG=null,lgT=-1;
-function cleanProf(v){v=v&&typeof v==='object'?v:{};return{name:String(v.name||'').slice(0,30),title:String(v.title||'').slice(0,30),sites:(Array.isArray(v.sites)?v.sites:[]).slice(0,20).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||nid()),name:String(x.name||'').slice(0,40),logo:typeof x.logo==='string'&&/^data:image\/(png|jpeg);base64,/.test(x.logo)?x.logo:''}))}}
+function cleanProf(v){v=v&&typeof v==='object'?v:{};return{name:String(v.name||'').slice(0,30),title:String(v.title||'').slice(0,30),sites:(Array.isArray(v.sites)?v.sites:[]).slice(0,20).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||nid()),name:String(x.name||'').slice(0,40),logo:typeof x.logo==='string'&&/^data:image\/(png|jpeg);base64,/.test(x.logo)?x.logo:'',bg:x.bg==='t'?'t':'w'}))}}
 function profSave(){try{localStorage.setItem('jh_prof',JSON.stringify(PROF));return true}catch(_){return false}}
 function curSite(){const v=$('unit').value;return PROF.sites.find(x=>x.id===v)||null}
 function unitName(){const x=curSite();return x?x.name.trim():''}
@@ -1452,13 +1454,14 @@ function profApply(){
 function profLoad(){let v=null;try{v=JSON.parse(localStorage.getItem('jh_prof')||'null')}catch(_){}
  if(v)PROF=cleanProf(v);else{let u='',n='';try{u=localStorage.getItem('cobb_unit')||'';n=localStorage.getItem('cobb_tname')||''}catch(_){}PROF={name:n.trim().slice(0,30),title:'',sites:u.trim()?[{id:nid(),name:u.trim().slice(0,40),logo:''}]:[]};profSave()}
  profApply()}
-function ufRender(){$('ufs').innerHTML=UF.sites.map((x,i)=>`<div class="site"><div class="sh"><b>場域 ${i+1}</b>${UF.sites.length>1?`<button type="button" class="dng" data-sx="${i}" style="min-height:34px;padding:0 10px;font-size:13px">刪除場域</button>`:''}</div><div class="fl"><label for="ufs${i}">側彎個案機構單位名稱</label><input type="text" id="ufs${i}" data-sn="${i}" maxlength="40" value="${esc(x.name)}" autocomplete="off" placeholder="例如：○○物理治療所"></div><div class="fl"><label>商標 logo 圖檔</label><div class="lgp"><span class="lgi${x.logo?'':' no'}">${x.logo?`<img src="${x.logo}" alt="">`:'尚未上傳'}</span><div style="display:flex;flex-direction:column;gap:6px;flex:1"><button type="button" data-su="${i}" style="min-height:38px">${x.logo?'換一張':'上傳 logo'}</button>${x.logo?`<button type="button" data-sr="${i}" style="min-height:38px">移除 logo</button>`:''}</div></div></div></div>`).join('')}
+function ufRender(){$('ufs').innerHTML=UF.sites.map((x,i)=>`<div class="site"><div class="sh"><b>場域 ${i+1}</b>${UF.sites.length>1?`<button type="button" class="dng" data-sx="${i}" style="min-height:34px;padding:0 10px;font-size:13px">刪除場域</button>`:''}</div><div class="fl"><label for="ufs${i}">側彎個案機構單位名稱</label><input type="text" id="ufs${i}" data-sn="${i}" maxlength="40" value="${esc(x.name)}" autocomplete="off" placeholder="例如：○○物理治療所"></div><div class="fl"><label>商標 logo 圖檔</label><div class="lgp"><span class="lgi${x.logo?(x.bg==='t'?' tr':''):' no'}">${x.logo?`<img src="${x.logo}" alt="">`:'尚未上傳'}</span><div style="display:flex;flex-direction:column;gap:6px;flex:1"><button type="button" data-su="${i}" style="min-height:38px">${x.logo?'換一張':'上傳 logo'}</button>${x.logo?`<button type="button" data-sr="${i}" style="min-height:38px">移除 logo</button>`:''}</div></div>${x.logo?`<div class="row seg lgbg"><span class="note" style="align-self:center;flex:0 0 auto">印在 X 光上：</span><button type="button" data-sb="${i}" data-v="w" class="${x.bg!=='t'?'on':''}">墊白底</button><button type="button" data-sb="${i}" data-v="t" class="${x.bg==='t'?'on':''}">透明</button></div>`:''}</div></div>`).join('')}
 function openUf(){UF=JSON.parse(JSON.stringify(PROF));if(!UF.sites.length)UF.sites.push({id:nid(),name:'',logo:''});$('ufn').value=UF.name;$('uft').value=UF.title;ufRender();$('uf').hidden=false;$('uf').querySelector('.box').scrollTop=0}
 $('hprof').onclick=openUf;
 $('ufs').addEventListener('input',e=>{const i=e.target.dataset.sn;if(i!=null&&UF.sites[+i])UF.sites[+i].name=e.target.value});
 $('ufs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.sx!=null){UF.sites.splice(+d.sx,1);ufRender();return}
  if(d.sr!=null){UF.sites[+d.sr].logo='';ufRender();return}
+ if(d.sb!=null){UF.sites[+d.sb].bg=d.v;ufRender();return}
  if(d.su!=null){lgT=+d.su;$('lgf').click()}});
 $('ufa').onclick=()=>{UF.sites.push({id:nid(),name:'',logo:''});ufRender();const n=$('ufs'+(UF.sites.length-1));if(n){n.scrollIntoView({block:'center'});n.focus()}};
 $('ufq').onclick=()=>{$('uf').hidden=true;UF=null};
@@ -1471,12 +1474,26 @@ const LA=[1,1.5,2.5];
 $('lgf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl||lgT<0)return;
  try{let c=await blobCanvas(fl);const m=Math.max(c.width,c.height);if(m>1600){const k=1600/m,t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);c=t}
   const ar=c.width/c.height,a=LA.reduce((p,q)=>Math.abs(Math.log(q/ar))<Math.abs(Math.log(p/ar))?q:p);
-  LG={img:c,a,z:1};$('lgc').hidden=false;lgSeg();requestAnimationFrame(()=>lgFit(true))}catch(_){toast('讀不到這張圖片')}};
+  LG={img:c,org:c,a,z:1,key:null};$('lgk').checked=false;$('lgtr').hidden=true;lgNote();$('lgc').hidden=false;lgSeg();requestAnimationFrame(()=>lgFit(true))}catch(_){toast('讀不到這張圖片')}};
+function lgNote(){$('lgn').textContent=$('lgk').checked?'已自動去掉邊緣的背景色；想去掉別的顏色，直接點一下圖上那個顏色。格子花紋代表透明。':'拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。'}
+function lgAutoKey(){const c=LG.org,g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h).data,m=new Map(),add=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]<16)return;const k=(d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4),e=m.get(k)||[0,0,0,0];e[0]+=d[i];e[1]+=d[i+1];e[2]+=d[i+2];e[3]++;m.set(k,e)};
+ const st=Math.max(1,Math.floor((w+h)/400));for(let x=0;x<w;x+=st){add(x,0);add(x,h-1)}for(let y=0;y<h;y+=st){add(0,y);add(w-1,y)}
+ let b=null;for(const e of m.values())if(!b||e[3]>b[3])b=e;return b?[b[0]/b[3],b[1]/b[3],b[2]/b[3]]:[255,255,255]}
+let lgKT=0;
+function lgKey(){if(!LG)return;if(!$('lgk').checked||!LG.key){LG.img=LG.org;lgDraw();return}
+ const c=document.createElement('canvas');c.width=LG.org.width;c.height=LG.org.height;const g=c.getContext('2d');g.drawImage(LG.org,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data,[kr,kg,kb]=LG.key,t=+$('lgt').value,t2=t*1.6;
+ for(let i=0;i<d.length;i+=4){const dr=d[i]-kr,dg=d[i+1]-kg,db=d[i+2]-kb,q=Math.sqrt(dr*dr+dg*dg+db*db);if(q<t)d[i+3]=0;else if(q<t2)d[i+3]=Math.round(d[i+3]*(q-t)/(t2-t))}
+ g.putImageData(im,0,0);LG.img=c;lgDraw()}
+function lgKeyLater(){cancelAnimationFrame(lgKT);lgKT=requestAnimationFrame(lgKey)}
+$('lgk').addEventListener('change',()=>{if(!LG)return;const on=$('lgk').checked;$('lgtr').hidden=!on;if(on)LG.key=lgAutoKey();lgNote();lgKey()});
+$('lgt').addEventListener('input',e=>{$('olgt').textContent=e.target.value;lgKeyLater()});
+function lgPick(p){const s=LG.base*LG.z,w=LG.org.width*s,h=LG.org.height*s,x=Math.floor((p.x-(LG.cx-w/2))/s),y=Math.floor((p.y-(LG.cy-h/2))/s);if(x<0||y<0||x>=LG.org.width||y>=LG.org.height)return;
+ const d=LG.org.getContext('2d').getImageData(x,y,1,1).data;if(d[3]<16)return;LG.key=[d[0],d[1],d[2]];if(!$('lgk').checked){$('lgk').checked=true;$('lgtr').hidden=false;lgNote()}lgKey()}
 function lgSeg(){$('lga').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.a===LG.a))}
 function lgFit(reset){if(!LG)return;const cv=$('lgcv'),r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;LG.W=r.width;LG.H=r.height;cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);LG.dp=dp;
  let fw=r.width*.84,fh=fw/LG.a;if(fh>r.height*.8){fh=r.height*.8;fw=fh*LG.a}LG.f={x:(r.width-fw)/2,y:(r.height-fh)/2,w:fw,h:fh};LG.base=Math.min(fw/LG.img.width,fh/LG.img.height);
  if(reset){LG.z=1;LG.cx=r.width/2;LG.cy=r.height/2}$('lgz').value=LG.z;lgDraw()}
-function lgDraw(){const g=$('lgcv').getContext('2d'),f=LG.f,s=LG.base*LG.z,w=LG.img.width*s,h=LG.img.height*s;g.setTransform(LG.dp,0,0,LG.dp,0,0);g.fillStyle='#2b2f36';g.fillRect(0,0,LG.W,LG.H);g.fillStyle='#fff';g.fillRect(f.x,f.y,f.w,f.h);
+function lgDraw(){const g=$('lgcv').getContext('2d'),f=LG.f,s=LG.base*LG.z,w=LG.img.width*s,h=LG.img.height*s;g.setTransform(LG.dp,0,0,LG.dp,0,0);g.fillStyle='#2b2f36';g.fillRect(0,0,LG.W,LG.H);if($('lgk').checked){const q=10;for(let yy=0;yy<f.h;yy+=q)for(let xx=0;xx<f.w;xx+=q){g.fillStyle=((xx+yy)/q)%2?'#cfd3d8':'#fff';g.fillRect(f.x+xx,f.y+yy,Math.min(q,f.w-xx),Math.min(q,f.h-yy))}}else{g.fillStyle='#fff';g.fillRect(f.x,f.y,f.w,f.h)}
  g.imageSmoothingQuality='high';g.drawImage(LG.img,LG.cx-w/2,LG.cy-h/2,w,h);g.fillStyle='rgba(20,23,28,.72)';g.beginPath();g.rect(0,0,LG.W,LG.H);g.rect(f.x,f.y,f.w,f.h);g.fill('evenodd');
  g.strokeStyle='#ffc04d';g.lineWidth=2;g.strokeRect(f.x,f.y,f.w,f.h);$('olgz').textContent=Math.round(LG.z*100)+'%'}
 $('lga').onclick=e=>{const b=e.target.closest('button');if(!b||!LG)return;LG.a=+b.dataset.a;lgSeg();lgFit(true)};
@@ -1484,18 +1501,21 @@ $('lgz').addEventListener('input',e=>{if(!LG)return;LG.z=+e.target.value;lgDraw(
 const lgP=new Map();let lgG=null;
 const lgPos=e=>{const r=$('lgcv').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 function lgStart(){const v=[...lgP.values()];if(v.length===1)lgG={x:v[0].x,y:v[0].y,cx:LG.cx,cy:LG.cy};else if(v.length===2){const[a,b]=v;lgG={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},z:LG.z,cx:LG.cx,cy:LG.cy}}else lgG=null}
-$('lgcv').addEventListener('pointerdown',e=>{if(!LG)return;e.preventDefault();$('lgcv').setPointerCapture(e.pointerId);lgP.set(e.pointerId,lgPos(e));lgStart()});
+let lgTap=null;
+$('lgcv').addEventListener('pointerdown',e=>{if(!LG)return;e.preventDefault();$('lgcv').setPointerCapture(e.pointerId);const p=lgPos(e);lgP.set(e.pointerId,p);lgTap=lgP.size===1?{...p,t:Date.now()}:null;lgStart()});
 $('lgcv').addEventListener('pointermove',e=>{if(!LG||!lgP.has(e.pointerId)||!lgG)return;lgP.set(e.pointerId,lgPos(e));const v=[...lgP.values()];
+ if(lgTap&&Math.hypot(v[0].x-lgTap.x,v[0].y-lgTap.y)>6)lgTap=null;
  if(v.length===1&&lgG.d==null){LG.cx=lgG.cx+v[0].x-lgG.x;LG.cy=lgG.cy+v[0].y-lgG.y}
  else if(v.length===2&&lgG.d){const[a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},z=Math.max(.3,Math.min(4,lgG.z*d/lgG.d)),k=z/lgG.z;LG.z=z;LG.cx=m.x+(lgG.cx-lgG.m.x)*k;LG.cy=m.y+(lgG.cy-lgG.m.y)*k;$('lgz').value=z}
  lgDraw()});
-for(const t of['pointerup','pointercancel'])$('lgcv').addEventListener(t,e=>{lgP.delete(e.pointerId);lgStart()});
+for(const t of['pointerup','pointercancel'])$('lgcv').addEventListener(t,e=>{if(t==='pointerup'&&lgTap&&lgP.size===1&&Date.now()-lgTap.t<400&&LG){const tp=lgTap;lgTap=null;lgP.delete(e.pointerId);lgStart();lgPick(tp);return}lgTap=null;lgP.delete(e.pointerId);lgStart()});
 $('lgcv').addEventListener('wheel',e=>{if(!LG)return;e.preventDefault();LG.z=Math.max(.3,Math.min(4,LG.z*Math.exp(-e.deltaY*.0015)));$('lgz').value=LG.z;lgDraw()},{passive:false});
 $('lgq').onclick=()=>{$('lgc').hidden=true;LG=null};
 $('lgok').onclick=()=>{if(!LG||!UF||!UF.sites[lgT])return;const f=LG.f,OW=Math.round(LG.a>=1?600:600*LG.a),OH=Math.round(OW/LG.a),k=OW/f.w,s=LG.base*LG.z,w=LG.img.width*s,h=LG.img.height*s;
  const c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(LG.img,(LG.cx-w/2-f.x)*k,(LG.cy-h/2-f.y)*k,w*k,h*k);
- let u=c.toDataURL('image/png');if(u.length>450000){const c2=document.createElement('canvas');c2.width=OW;c2.height=OH;const g2=c2.getContext('2d');g2.fillStyle='#fff';g2.fillRect(0,0,OW,OH);g2.drawImage(c,0,0);u=c2.toDataURL('image/jpeg',.9)}
- UF.sites[lgT].logo=u;ufRender();$('lgc').hidden=true;LG=null};
+ let u=c.toDataURL('image/png');const kd=$('lgk').checked;if(kd&&u.length>450000){const c3=document.createElement('canvas');c3.width=Math.round(OW*.66);c3.height=Math.round(OH*.66);c3.getContext('2d').drawImage(c,0,0,c3.width,c3.height);u=c3.toDataURL('image/png')}
+ if(!kd&&u.length>450000){const c2=document.createElement('canvas');c2.width=OW;c2.height=OH;const g2=c2.getContext('2d');g2.fillStyle='#fff';g2.fillRect(0,0,OW,OH);g2.drawImage(c,0,0);u=c2.toDataURL('image/jpeg',.9)}
+ UF.sites[lgT].logo=u;if(kd)UF.sites[lgT].bg='t';ufRender();$('lgc').hidden=true;LG=null};
 profLoad();
 /* backup */
 const b64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
