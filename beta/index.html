@@ -251,7 +251,12 @@ body.cmpflow nav,body.cmpflow #svb,body.cmpflow #upb,body.cmpflow .app>header h1
 .lgi.tr{background:#3a3f47 repeating-conic-gradient(#4a5059 0 25%,transparent 0 50%) 0 0/12px 12px}
 .lgbg button{min-height:34px;font-size:13px;padding:0 10px}
 #lgcv{width:100%;aspect-ratio:4/3;border-radius:10px;touch-action:none;display:block;background:#2b2f36}
-.tgr{display:flex;gap:6px;align-items:center}.tgr input{flex:1;min-width:0}.tgr button{flex:0 0 auto}
+.tgr{display:flex;gap:6px;align-items:center;position:relative;background:var(--panel);border-radius:10px}
+.tgr .hd{flex:0 0 40px;min-height:44px;padding:0;border:0;background:transparent;color:var(--mute);touch-action:none;cursor:grab}
+.tgr .hd svg{width:22px;height:22px}
+#tgl.sorting .tgr{transition:transform .18s ease}
+#tgl .tgr.lift{z-index:3;transition:none!important;box-shadow:0 10px 24px rgba(0,0,0,.55);transform-origin:center;outline:1px solid var(--line)}
+#tgl .tgr.lift .hd{color:var(--c3);cursor:grabbing}.tgr input{flex:1;min-width:0}.tgr button{flex:0 0 auto}
 .tg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tg4 button{min-height:58px;padding:4px 2px;font-size:13px;line-height:1.25;flex-direction:column;gap:2px;font-weight:700}
 .tg4 button small{font-size:11px;color:var(--c1);font-weight:500}
@@ -318,7 +323,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <p class="note">輸出圖會印上姓名、職稱和所選場域的機構名稱，logo 放在圖的右下角。資料只存在這台裝置，「匯出備份」時會一起帶走。</p>
  <div class="row"><button type="button" id="ufq" style="flex:1">取消</button><button class="pri" type="button" id="ufok" style="flex:1">儲存</button></div>
 </div></div>
-<div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。按 ↑ ↓ 調整順序，列表上方的標籤會照這個順序排。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
+<div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。壓住左邊 ≡ 上下拖曳調整順序，列表上方的標籤會照這個順序排。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
 <div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><label class="sw">去除背景色<input type="checkbox" id="lgk"></label><div class="sl" id="lgtr" hidden><label for="lgt">去背程度</label><input type="range" id="lgt" min="4" max="140" step="1" value="40"><output id="olgt">40</output></div><p class="note" id="lgn">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
 <input id="lgf" type="file" accept="image/*">
 <div class="app">
@@ -441,7 +446,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-68 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-69 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1351,13 +1356,22 @@ $('hq').addEventListener('input',renderHome);
 $('htags').addEventListener('click',e=>{const m=e.target.closest('[data-hm]');if(m){tgRender();$('tgm').hidden=false;return}const b=e.target.closest('[data-h]');if(b){htag=b.dataset.h;renderHome()}});
 async function retag(fn){const now=Date.now(),ch=[];for(const p of PTS){const o=p.tags||[],n=[...new Set(o.map(fn).filter(Boolean))];if(JSON.stringify(n)!==JSON.stringify(o))ch.push({...p,tags:n,updated:now})}
  if(ch.length){try{await dbRun(['pts'],'readwrite',t=>ch.forEach(p=>t.objectStore('pts').put(p)))}catch(_){toast('更新失敗')}}await loadAll();return ch.length}
-function tgRender(){const ts=allTags();$('tgl').innerHTML=ts.length?ts.map((t,i)=>`<div class="tgr"><input type="text" maxlength="12" value="${esc(t)}" data-o="${esc(t)}" aria-label="標籤名稱"><button type="button" data-tu="${esc(t)}" aria-label="往前移" style="width:40px;padding:0"${i?'':' disabled'}>↑</button><button type="button" data-tn="${esc(t)}" aria-label="往後移" style="width:40px;padding:0"${i<ts.length-1?'':' disabled'}>↓</button><button type="button" class="dng" data-td="${esc(t)}">刪除</button></div>`).join(''):'<p class="empty">目前沒有標籤</p>'}
+function tgRender(){const ts=allTags();$('tgl').innerHTML=ts.length?ts.map((t,i)=>`<div class="tgr" data-t="${esc(t)}"><button type="button" class="hd" aria-label="壓住拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><input type="text" maxlength="12" value="${esc(t)}" data-o="${esc(t)}" aria-label="標籤名稱"><button type="button" class="dng" data-td="${esc(t)}">刪除</button></div>`).join(''):'<p class="empty">目前沒有標籤</p>'}
 $('tgl').addEventListener('change',async e=>{const i=e.target.closest('input[data-o]');if(!i)return;const o=i.dataset.o,n=i.value.trim().slice(0,12);if(!n||n===o){i.value=o;return}
  await retag(t=>t===o?n:t);{const k=TAGORD.indexOf(o);if(k>=0){TAGORD[k]=n;tagOrdSave()}}if(htag===o)htag=n;tgRender();renderHome();toast('已改名為「'+n+'」')});
 $('tgl').addEventListener('click',async e=>{const mv=e.target.closest('[data-tu],[data-tn]');if(mv){const ts=allTags(),t=mv.dataset.tu??mv.dataset.tn,i=ts.indexOf(t),j=mv.dataset.tu!=null?i-1:i+1;if(i<0||j<0||j>=ts.length)return;[ts[i],ts[j]]=[ts[j],ts[i]];TAGORD=ts;tagOrdSave();tgRender();renderHome();const nb=$('tgl').querySelector(`[data-${mv.dataset.tu!=null?'tu':'tn'}="${CSS.escape(t)}"]`);if(nb&&!nb.disabled)nb.focus();return}
  const b=e.target.closest('[data-td]');if(!b)return;const o=b.dataset.td,c=PTS.filter(p=>(p.tags||[]).includes(o)).length;
  if(await ask('刪除標籤「'+o+'」？',`${c} 位個案會拿掉這個標籤，個案資料不會被刪除。`,[['刪除標籤','del',1],['取消']])!=='del')return;
  await retag(t=>t===o?null:t);if(htag===o)htag='';tgRender();renderHome();toast('已刪除標籤')});
+let tgD=null;
+$('tgl').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();const row=h.closest('.tgr'),rows=[...$('tgl').querySelectorAll('.tgr')];if(rows.length<2)return;
+ h.setPointerCapture(e.pointerId);const rs=rows.map(r=>r.getBoundingClientRect()),i=rows.indexOf(row),step=rs.length>1?rs[1].top-rs[0].top:rs[0].height+8;
+ tgD={id:e.pointerId,row,rows,i,to:i,y0:e.clientY,step};$('tgl').classList.add('sorting');row.classList.add('lift');row.style.transform='scale(1.03)';if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}});
+$('tgl').addEventListener('pointermove',e=>{if(!tgD||e.pointerId!==tgD.id)return;const{row,rows,i,step}=tgD,n=rows.length,dy=Math.max(-i*step-step*.4,Math.min((n-1-i)*step+step*.4,e.clientY-tgD.y0)),to=Math.max(0,Math.min(n-1,i+Math.round(dy/step)));
+ tgD.to=to;row.style.transform=`translateY(${dy}px) scale(1.03)`;rows.forEach((r,k)=>{if(r===row)return;let o=0;if(to>i&&k>i&&k<=to)o=-step;else if(to<i&&k<i&&k>=to)o=step;r.style.transform=o?`translateY(${o}px)`:''})});
+function tgEnd(e){if(!tgD||e.pointerId!==tgD.id)return;const{rows,i,to}=tgD;tgD=null;const ts=rows.map(r=>r.dataset.t);if(to!==i){const[m]=ts.splice(i,1);ts.splice(to,0,m);TAGORD=ts;tagOrdSave()}
+ $('tgl').classList.remove('sorting');tgRender();if(to!==i)renderHome()}
+$('tgl').addEventListener('pointerup',tgEnd);$('tgl').addEventListener('pointercancel',tgEnd);
 $('tgq').onclick=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();setTimeout(()=>{$('tgm').hidden=true},50)};
 $('hback').onclick=()=>{hv='list';renderHome()};
 $('rdel').onclick=()=>{rdel=!rdel;renderHome()};
