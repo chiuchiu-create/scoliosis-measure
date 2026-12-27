@@ -231,7 +231,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
  <p class="sp-ver" id="spv"></p>
 </div>
 <div id="home">
- <header><img class="hlogo" src="../icons/icon-192.png" alt=""><h1>脊椎側彎X光繪圖</h1><span class="sp"></span><button id="hquick" type="button">快速量測</button></header>
+ <header><img class="hlogo" src="../icons/icon-192.png" alt=""><h1>脊椎側彎X光繪圖</h1><span class="sp"></span><button id="hquick" type="button">只繪圖不建檔</button></header>
  <div class="hbody" id="hbody">
   <section id="hv-list">
    <div class="row"><input type="text" id="hq" placeholder="搜尋個案姓名" autocomplete="off" enterkeyhint="search" aria-label="搜尋個案姓名"><button class="pri" id="hadd" type="button">＋ 新增個案</button></div>
@@ -374,7 +374,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.27-55 測試版</p>
+   <p class="note" id="ver">版本 2026.12.27-56 測試版</p>
   </div>
  </aside>
 </main>
@@ -1190,7 +1190,7 @@ function renderHome(){
   const q=$('hq').value.trim().toLowerCase(),ps=PTS.filter(p=>!q||(p.name||'').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
   $('plist').innerHTML=ps.length?ps.map(p=>{const rs=recsOf(p.id),l=rs[0],mx=l&&l.curves&&l.curves.length?Math.max(...l.curves.map(c=>+c.deg)):null;
    return`<button class="pc" data-p="${esc(p.id)}"><span class="av ${p.sex==='F'?'f':p.sex==='M'?'m':''}">${esc((p.name||'?').slice(0,1))}</span><span class="pm"><b>${esc(p.name||'未命名')}</b><small>${esc(ptMeta(p))||'&nbsp;'}</small><small>${rs.length?rs.length+' 筆紀錄 · 最近 '+(l.xd?fmtD(l.xd):'未填日期'):'尚無 X 光紀錄'}</small></span>${mx!=null?`<span class="pd">${mx.toFixed(1)}°</span>`:''}</button>`}).join('')
-   :`<div class="hempty">${PTS.length?'找不到符合的個案':'還沒有個案<br><small>按「新增個案」建立第一位；只想量一下，按右上角「快速量測」</small>'}</div>`;
+   :`<div class="hempty">${PTS.length?'找不到符合的個案':'還沒有個案<br><small>按「新增個案」建立第一位；只想量一下，按右上角「只繪圖不建檔」</small>'}</div>`;
  }else{
   const p=PTS.find(x=>x.id===hp);if(!p){hv='list';renderHome();return}
   const rs=recsOf(p.id);rsel=rsel.filter(id=>rs.some(r=>r.id===id));if(!rs.length)rdel=false;
@@ -1273,7 +1273,7 @@ $('svb').onclick=()=>saveCase();
 $('hb').onclick=async()=>{
  if(geo){hint('請先套用或取消裁切');return}
  if(pt&&dirtyList().length){const a=await ask('還沒存檔','這次的修改還沒存到「'+pt.name+'」的紀錄。',[['存檔後返回','save',2],['不存檔，直接返回','drop'],['取消']]);if(!a)return;if(a==='save'&&!await saveCase())return}
- else if(!pt&&[0,1].some(i=>{const s=slotGet(i);return s&&s.src&&!s.demo})){if(await ask('離開快速量測？','快速量測不會保存，離開後這次的標記會消失。',[['離開','go',1],['取消']])!=='go')return}
+ else if(!pt&&[0,1].some(i=>{const s=slotGet(i);return s&&s.src&&!s.demo})){if(await ask('離開「只繪圖不建檔」？','這次不會存檔，離開後這次的標記會消失。',[['離開','go',1],['取消']])!=='go')return}
  if(pt){hv='pt';hp=pt.id}else hv='list';pt=null;resetWork();ui();showHome(true);
 };
 $('hquick').onclick=()=>{pt=null;resetWork();const dm=makeDemo();S.lines=dm.lines;S.labels=dm.labels;S.next=null;setSource(dm.c,true);showHome(false);setTab('cobb')};
