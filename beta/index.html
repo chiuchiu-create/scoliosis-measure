@@ -298,7 +298,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <p class="note" id="hver"></p>
   </section>
   <section id="hv-pt" hidden>
-   <div class="row" style="align-items:center"><button id="hback" type="button" style="flex:0 0 auto;padding-left:6px"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案列表</button><span style="flex:1"></span><button id="pedit" type="button" style="flex:0 0 auto">編輯資料</button></div>
+   <div class="row" style="align-items:center"><button id="hback" type="button" style="flex:0 0 auto;padding-left:6px"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>首頁</button><span style="flex:1"></span><button id="pedit" type="button" style="flex:0 0 auto">編輯資料</button></div>
    <div class="card ptinfo" id="pinfo"></div>
    <button class="pri" id="radd" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新增 X 光</button>
    <button id="pouts" type="button"><span>檢視輸出紀錄</span><b id="poutn">0</b></button>
@@ -341,8 +341,8 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
 <input id="lgf" type="file" accept="image/*">
 <div class="app">
 <header>
- <button id="hb" type="button" aria-label="回到個案"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案列表</button>
- <button id="hl" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案列表</button>
+ <button id="hb" type="button" aria-label="回到個案"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>首頁</button>
+ <button id="hl" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>首頁</button>
  <svg class="i" viewBox="0 0 24 24" style="color:var(--acc)"><path d="M12 2c-2 3 2 5 0 8s2 5 0 8-1 4 0 4"/><path d="M8 5h8M7 9.5h9M8 14h8M8.5 18.5h7"/></svg>
  <h1><span id="apn">脊椎側彎X光繪圖</span> <small style="font-size:12px;color:var(--c3);font-weight:500">測試版</small></h1>
  <span class="sp"></span>
@@ -460,7 +460,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-73 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-74 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1445,7 +1445,7 @@ $('pfx').onclick=async()=>{const p=PTS.find(x=>x.id===pfId);if(!p)return;const r
 /* workspace */
 const blobCanvas=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u});
 let cmpFlow=false;
-function flowUI(){document.body.classList.toggle('cmpflow',cmpFlow);document.body.classList.toggle('bound',!!pt);$('hb').lastChild.textContent=pt?pt.name+'主頁':'個案列表';$('hl').hidden=!pt}
+function flowUI(){document.body.classList.toggle('cmpflow',cmpFlow);document.body.classList.toggle('bound',!!pt);$('hb').lastChild.textContent=pt?pt.name+'主頁':'首頁';$('hl').hidden=!pt}
 function resetWork(){if(prev)prevEnd();cmpFlow=false;flowUI();cur=0;slots=[null,null];put(blankSlot());locked=false;drag=null;pinch=null;loupe=null;slotSig='';for(const id of['pname','bday','xdate','memo'])$(id).value='';outSex='';osxUI();syncAdj();$('calLen').value=S.calLen}
 async function loadRec(r){
  const im=await dbGet('imgs',r.id);if(!im||!im.blob)throw new Error('noimg');const c=await blobCanvas(im.blob);
