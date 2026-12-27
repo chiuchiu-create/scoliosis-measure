@@ -478,7 +478,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-98</p>
+   <p class="note nci" id="ver">版本 2026.12.28-99</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1413,13 +1413,15 @@ let plD=null,plJust=false;
 $('plist').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();e.stopPropagation();const row=h.closest('.pc'),rows=[...$('plist').querySelectorAll('.pc')];if(rows.length<2)return;
  h.setPointerCapture(e.pointerId);const rs=rows.map(r=>r.getBoundingClientRect()),i=rows.indexOf(row),step=rs[1].top-rs[0].top,sc=$('hbody');
  plD={id:e.pointerId,row,rows,i,to:i,y0:e.clientY,y:e.clientY,step,sc,s0:sc.scrollTop,raf:0};$('plist').classList.add('sorting');row.classList.add('lift');row.style.transform='scale(1.02)';if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
- const tick=()=>{if(!plD)return;const b=sc.getBoundingClientRect(),y=plD.y;let v=0;if(y<b.top+60)v=-Math.ceil((b.top+60-y)/6);else if(y>b.bottom-60)v=Math.ceil((y-b.bottom+60)/6);if(v){sc.scrollTop+=v;plMove()}plD.raf=requestAnimationFrame(tick)};plD.raf=requestAnimationFrame(tick)});
+ const tick=()=>{if(!plD)return;const b=sc.getBoundingClientRect(),top=Math.max(b.top,0),bot=Math.min(b.bottom,window.innerHeight),y=plD.y,E=36;let v=0;if(Math.abs(y-plD.y0)>12){if(y<top+E)v=-Math.ceil((top+E-y)/5);else if(y>bot-E)v=Math.ceil((y-bot+E)/5)}if(v){sc.scrollTop+=v;plMove()}plD.raf=requestAnimationFrame(tick)};plD.raf=requestAnimationFrame(tick)});
 function plMove(){const{row,rows,i,step,sc,s0}=plD,n=rows.length,dy=Math.max(-i*step-step*.4,Math.min((n-1-i)*step+step*.4,plD.y-plD.y0+sc.scrollTop-s0)),to=Math.max(0,Math.min(n-1,i+Math.round(dy/step)));
  plD.to=to;row.style.transform=`translateY(${dy}px) scale(1.02)`;rows.forEach((r,k)=>{if(r===row)return;let o=0;if(to>i&&k>i&&k<=to)o=-step;else if(to<i&&k<i&&k>=to)o=step;r.style.transform=o?`translateY(${o}px)`:''})}
 $('plist').addEventListener('pointermove',e=>{if(!plD||e.pointerId!==plD.id)return;plD.y=e.clientY;plMove()});
 function plEnd(e){if(!plD||e.pointerId!==plD.id)return;const{rows,i,to,raf}=plD;cancelAnimationFrame(raf);plD=null;plJust=true;setTimeout(()=>{plJust=false},350);
  $('plist').classList.remove('sorting');rows.forEach(r=>{r.style.transform='';r.classList.remove('lift')});
  if(to!==i){const vis=rows.map(r=>r.dataset.p),[m]=vis.splice(i,1);vis.splice(to,0,m);const G=[...PTS].sort(ptSort).map(p=>p.id),slots=G.map((id,k)=>vis.includes(id)?k:-1).filter(k=>k>=0);slots.forEach((k,j)=>{G[k]=vis[j]});PTORD=G;ptOrdSave();renderHome()}}
+$('plist').addEventListener('touchstart',e=>{if(e.target.closest('.hd'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(plD||poD||tgD)e.preventDefault()},{passive:false});
 $('plist').addEventListener('pointerup',plEnd);$('plist').addEventListener('pointercancel',plEnd);
 $('htags').addEventListener('click',e=>{const m=e.target.closest('[data-hm]');if(m){tgRender();$('tgm').hidden=false;return}const b=e.target.closest('[data-h]');if(b){htag=b.dataset.h;renderHome()}});
 async function retag(fn){const now=Date.now(),ch=[];for(const p of PTS){const o=p.tags||[],n=[...new Set(o.map(fn).filter(Boolean))];if(JSON.stringify(n)!==JSON.stringify(o))ch.push({...p,tags:n,updated:now})}
