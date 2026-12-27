@@ -253,6 +253,8 @@ body.bound .app>header h1,body.bound .app>header>svg.i{display:none!important}
 #htags .hm{color:#87ced4;border-color:#87ced4;background:transparent}
 #pftg{display:flex;flex-wrap:wrap;gap:6px}
 .tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+#plist .pc{min-height:58px;padding:8px 12px}#plist .av{width:40px;height:40px;font-size:17px}
+#plist .pn{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}#plist .pn b{font-size:17px;flex:0 1 auto;min-width:2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#plist .pn .tgs{margin:0;flex-wrap:nowrap;overflow:hidden;flex:0 1 auto;min-width:0}
 .tg{font-size:12px;line-height:1;padding:4px 8px;border-radius:10px;background:#252b34;color:var(--c1);white-space:nowrap}
 .site{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#0f1215}
 .site .sh{display:flex;align-items:center;gap:8px}.site .sh b{flex:1}
@@ -469,7 +471,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-91 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-92 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1370,7 +1372,7 @@ function renderHome(){
   $('htags').hidden=!at.length;$('htags').innerHTML=at.length?'<button type="button" class="hm" data-hm>管理標籤</button>'+[['',`全部 ${PTS.length}`],...at.map(t=>[t,`${t} ${PTS.filter(p=>(p.tags||[]).includes(t)).length}`]),...(nn?[[NOTAG,`未分類 ${nn}`]]:[])].map(([v,l])=>`<button type="button" data-h="${esc(v)}" class="${htag===v?'on':''}">${esc(l)}</button>`).join(''):'';
   const q=$('hq').value.trim().toLowerCase(),ps=PTS.filter(p=>(!htag||(htag===NOTAG?!(p.tags||[]).length:(p.tags||[]).includes(htag)))&&(!q||(p.name||'').toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q)))).sort((a,b)=>(b.updated||0)-(a.updated||0));
   $('plist').innerHTML=ps.length?ps.map(p=>{const rs=recsOf(p.id),l=rs[0],mx=l&&l.curves&&l.curves.length?Math.max(...l.curves.map(c=>+c.deg)):null;
-   return`<button class="pc" data-p="${esc(p.id)}"><span class="av ${p.sex==='F'?'f':p.sex==='M'?'m':''}">${esc((p.name||'?').slice(0,1))}</span><span class="pm"><b>${esc(p.name||'未命名')}</b><small>${esc(ptMeta(p))||'&nbsp;'}</small><small>${rs.length?rs.length+' 筆紀錄 · 最近 '+(l.xd?fmtD(l.xd):'未填日期'):'尚無 X 光紀錄'}</small>${tagsH(p.tags)}</span>${mx!=null?`<span class="pd">${mx.toFixed(1)}°</span>`:''}</button>`}).join('')
+   return`<button class="pc" data-p="${esc(p.id)}"><span class="av ${p.sex==='F'?'f':p.sex==='M'?'m':''}">${esc((p.name||'?').slice(0,1))}</span><span class="pm"><span class="pn"><b>${esc(p.name||'未命名')}</b>${tagsH(p.tags)}</span><small>${esc(ptMeta(p))||'&nbsp;'}</small></span>${mx!=null?`<span class="pd">${mx.toFixed(1)}°</span>`:''}</button>`}).join('')
    :`<div class="hempty">${PTS.length?(htag&&!q?'這個標籤目前沒有個案':'找不到符合的個案'):'還沒有個案<br><small>按「新增個案」建立第一位；只想量一下，按右上角「只繪圖不建檔」</small>'}</div>`;
  }else if(hv==='out'){
   const p=PTS.find(x=>x.id===hp);if(!p){hv='list';renderHome();return}$('obackt').textContent=p.name+'主頁';
