@@ -236,7 +236,7 @@ body.cmpflow nav,body.cmpflow #svb,body.cmpflow #upb,body.cmpflow .app>header h1
 #bkf{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 #svb{border-color:var(--c1);color:var(--c1);min-height:40px;padding:0 12px;position:relative;white-space:nowrap}
 #svb.dirty::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
-#lgtr .kr{display:flex;align-items:center;gap:10px;padding:6px 0}#lgtr .kr i{width:26px;height:26px;border-radius:7px;border:2px solid #fff3;flex:none}#lgtr .kr input{flex:1}#lgtr .kr output{width:42px;text-align:right;color:var(--dim,#9aa);font-variant-numeric:tabular-nums}#lgtr .kr button{min-height:32px;padding:0 10px}
+#lgtr .kr{display:flex;align-items:center;gap:10px;padding:6px 0}#lgtr .kr i{width:26px;height:26px;border-radius:7px;border:2px solid #fff3;flex:none}#lgtr .kr input{flex:1}#lgtr .kr output{width:42px;text-align:right;color:var(--dim,#9aa);font-variant-numeric:tabular-nums}#lgtr .kr button{min-height:34px;padding:0 9px}#lgtr .kr button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#lgtr .kr i.no{background:repeating-conic-gradient(#cfd3d8 0 25%,#fff 0 50%) 0 0/10px 10px;border-style:dashed}#lgcv.pk{outline:3px solid var(--acc);outline-offset:-3px;cursor:crosshair}
 #hb,#hl{min-height:40px;padding:0 10px 0 4px;white-space:nowrap;min-width:0}
 #hb{overflow:hidden;text-overflow:ellipsis;max-width:34vw;display:inline-flex}
 body.bound .app>header h1,body.bound .app>header>svg.i{display:none!important}
@@ -347,7 +347,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <div class="row"><button type="button" id="ufq" style="flex:1">取消</button><button class="pri" type="button" id="ufok" style="flex:1">儲存</button></div>
 </div></div>
 <div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。壓住左邊 ≡ 上下拖曳調整順序，列表上方的標籤會照這個順序排。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
-<div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="row" id="lgct" style="margin:8px 0 2px"><button type="button" data-c="h" style="flex:1">水平置中</button><button type="button" data-c="v" style="flex:1">垂直置中</button></div><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><label class="sw">滴管去色<input type="checkbox" id="lgk"></label><div id="lgtr" hidden></div><p class="note" id="lgn">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
+<div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="row" id="lgct" style="margin:8px 0 2px"><button type="button" data-c="h" style="flex:1">水平置中</button><button type="button" data-c="v" style="flex:1">垂直置中</button></div><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><div class="row" style="align-items:center;justify-content:space-between;margin-top:4px"><span>去背</span><button type="button" id="lgadd"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M17 2l5 5-3 3-5-5zM14 7l-9 9-1 4 4-1 9-9"/></svg>＋ 新增滴管</button></div><input type="checkbox" id="lgk" hidden><div id="lgtr"></div><p class="note" id="lgn">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
 <input id="lgf" type="file" accept="image/*">
 <div class="app">
 <header>
@@ -470,7 +470,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-85</p>
+   <p class="note nci" id="ver">版本 2026.12.28-86</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1537,24 +1537,24 @@ const LA=[1,1.5,2.5];
 $('lgf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl||lgT<0)return;
  try{let c=await blobCanvas(fl);const m=Math.max(c.width,c.height);if(m>1600){const k=1600/m,t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);c=t}
   const ar=c.width/c.height,a=LA.reduce((p,q)=>Math.abs(Math.log(q/ar))<Math.abs(Math.log(p/ar))?q:p);
-  LG={img:c,org:c,a,z:1,keys:[]};$('lgk').checked=false;$('lgtr').hidden=true;lgRows();lgNote();$('lgc').hidden=false;lgSeg();requestAnimationFrame(()=>lgFit(true))}catch(_){toast('讀不到這張圖片')}};
-function lgRows(){const L=$('lgtr');L.innerHTML=LG.keys.map((k,i)=>`<div class="kr"><i style="background:rgb(${k.c.map(Math.round)})"></i><input type="range" min="0" max="100" step="1" value="${k.p}" data-ki="${i}" aria-label="這個顏色的不透明度"><output>${k.p}%</output><button type="button" data-kx="${i}">還原</button></div>`).join('')}
+  LG={img:c,org:c,a,z:1,keys:[],pick:-1};lgRows();lgNote();$('lgc').hidden=false;lgSeg();requestAnimationFrame(()=>lgFit(true))}catch(_){toast('讀不到這張圖片')}};
+function lgRows(){const L=$('lgtr');$('lgk').checked=LG.keys.some(k=>k.c);$('lgcv').classList.toggle('pk',LG.pick>=0);L.innerHTML=LG.keys.map((k,i)=>`<div class="kr"><button type="button" data-kp="${i}" class="${LG.pick===i?'on':''}" aria-label="滴管選色"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M17 2l5 5-3 3-5-5zM14 7l-9 9-1 4 4-1 9-9"/></svg></button><i class="${k.c?'':'no'}" style="${k.c?'background:rgb('+k.c.map(Math.round)+')':''}"></i><input type="range" min="0" max="100" step="1" value="${k.p}" data-ki="${i}" aria-label="這個顏色的濃淡" ${k.c?'':'disabled'}><output>${k.p}%</output><button type="button" data-kx="${i}">刪除</button></div>`).join('');lgNote()}
+$('lgadd').onclick=()=>{if(!LG)return;LG.keys.push({c:null,p:100});LG.pick=LG.keys.length-1;lgRows()};
 $('lgtr').addEventListener('input',e=>{const i=e.target.dataset.ki;if(i==null)return;LG.keys[i].p=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+'%';lgKeyLater()});
-$('lgtr').addEventListener('click',e=>{const b=e.target.closest('[data-kx]');if(!b)return;LG.keys.splice(+b.dataset.kx,1);lgRows();lgKey()});
-function lgNote(){$('lgn').textContent=$('lgk').checked?'已自動把邊緣的背景色設為透明（0%）。想調別的顏色，直接點一下 logo 上那個顏色，再用滑桿調：最右邊 100% 是原圖，拉到最左邊 0% 就變透明。格子花紋代表透明。':'拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。'}
+$('lgtr').addEventListener('click',e=>{const p=e.target.closest('[data-kp]');if(p){const i=+p.dataset.kp;LG.pick=LG.pick===i?-1:i;lgRows();return}const b=e.target.closest('[data-kx]');if(!b)return;const i=+b.dataset.kx;LG.keys.splice(i,1);LG.pick=LG.pick===i?-1:LG.pick>i?LG.pick-1:LG.pick;lgRows();lgKey()});
+function lgNote(){$('lgn').textContent=LG&&LG.pick>=0?'滴管已啟用：點一下 logo 上要去掉的顏色（例如背景色）。':LG&&LG.keys.some(k=>k.c)?'拉滑桿調整這個顏色的濃淡：最右邊 100% 是原圖，最左邊 0% 完全透明。要調別的顏色，再按「＋ 新增滴管」。格子花紋代表透明。':'拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。'}
 function lgAutoKey(){const c=LG.org,g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h).data,m=new Map(),add=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]<16)return;const k=(d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4),e=m.get(k)||[0,0,0,0];e[0]+=d[i];e[1]+=d[i+1];e[2]+=d[i+2];e[3]++;m.set(k,e)};
  const st=Math.max(1,Math.floor((w+h)/400));for(let x=0;x<w;x+=st){add(x,0);add(x,h-1)}for(let y=0;y<h;y+=st){add(0,y);add(w-1,y)}
  let b=null;for(const e of m.values())if(!b||e[3]>b[3])b=e;return b?[b[0]/b[3],b[1]/b[3],b[2]/b[3]]:[255,255,255]}
 let lgKT=0;
-function lgKey(){if(!LG)return;LG.bb=null;const K=LG.keys.filter(k=>k.p<100);if(!$('lgk').checked||!K.length){LG.img=LG.org;lgDraw();return}
+function lgKey(){if(!LG)return;LG.bb=null;const K=LG.keys.filter(k=>k.c&&k.p<100);if(!K.length){LG.img=LG.org;lgDraw();return}
  const c=document.createElement('canvas');c.width=LG.org.width;c.height=LG.org.height;const g=c.getContext('2d');g.drawImage(LG.org,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data,T0=34,T1=70;
  for(let i=0;i<d.length;i+=4){let f=1;for(const k of K){const dr=d[i]-k.c[0],dg=d[i+1]-k.c[1],db=d[i+2]-k.c[2],q=Math.sqrt(dr*dr+dg*dg+db*db);if(q<T1){const w=q<T0?1:(T1-q)/(T1-T0);f*=1-w*(1-k.p/100)}}if(f<1)d[i+3]=Math.round(d[i+3]*f)}
  let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  LG.bb=x1>=0?[x0,y0,x1+1,y1+1]:null;g.putImageData(im,0,0);LG.img=c;lgDraw()}
 function lgKeyLater(){cancelAnimationFrame(lgKT);lgKT=requestAnimationFrame(lgKey)}
-$('lgk').addEventListener('change',()=>{if(!LG)return;const on=$('lgk').checked;$('lgtr').hidden=!on;if(on)LG.keys=[{c:lgAutoKey(),p:0}];lgRows();lgNote();lgKey()});
-function lgPick(p){const s=LG.base*LG.z,w=LG.org.width*s,h=LG.org.height*s,x=Math.floor((p.x-(LG.cx-w/2))/s),y=Math.floor((p.y-(LG.cy-h/2))/s);if(x<0||y<0||x>=LG.org.width||y>=LG.org.height)return;
- const d=LG.org.getContext('2d').getImageData(x,y,1,1).data;if(d[3]<16)return;const c=[d[0],d[1],d[2]];if(!$('lgk').checked){$('lgk').checked=true;$('lgtr').hidden=false;lgNote()}if(!LG.keys.some(k=>Math.hypot(k.c[0]-c[0],k.c[1]-c[1],k.c[2]-c[2])<34)){LG.keys.push({c,p:100});lgRows();const r=$('lgtr').lastElementChild;r&&r.scrollIntoView({block:'nearest',behavior:'smooth'});toast('已選取這個顏色，往左拉滑桿讓它變透明')}lgKey()}
+function lgPick(p){if(!LG||LG.pick<0)return;const s=LG.base*LG.z,w=LG.org.width*s,h=LG.org.height*s,x=Math.floor((p.x-(LG.cx-w/2))/s),y=Math.floor((p.y-(LG.cy-h/2))/s);if(x<0||y<0||x>=LG.org.width||y>=LG.org.height)return;
+ const d=LG.org.getContext('2d').getImageData(x,y,1,1).data;if(d[3]<16)return;const i=LG.pick;LG.keys[i].c=[d[0],d[1],d[2]];LG.pick=-1;lgRows();const r=$('lgtr').children[i];r&&r.scrollIntoView({block:'nearest',behavior:'smooth'});lgKey()}
 function lgSeg(){$('lga').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.a===LG.a))}
 function lgFit(reset){if(!LG)return;const cv=$('lgcv'),r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;LG.W=r.width;LG.H=r.height;cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);LG.dp=dp;
  let fw=r.width*.84,fh=fw/LG.a;if(fh>r.height*.8){fh=r.height*.8;fw=fh*LG.a}LG.f={x:(r.width-fw)/2,y:(r.height-fh)/2,w:fw,h:fh};LG.base=Math.min(fw/LG.img.width,fh/LG.img.height);
