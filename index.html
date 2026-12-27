@@ -470,7 +470,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-87</p>
+   <p class="note nci" id="ver">版本 2026.12.28-88</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -628,7 +628,7 @@ function annot(g,t,k,v){
  const L=S.lines,scr=g===ctx;
  if(S.plumb&&src){const x=t(S.plumb).x,y0=scr?-10:t({x:0,y:0}).y,y1=scr?H+10:t({x:0,y:src.height}).y;
   g.strokeStyle=PC;g.lineWidth=1.5*S.pw*k;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke();
-  if(scr&&tab==='dist'&&!calMode){g.fillStyle=PC;g.beginPath();g.arc(x,H/2,8,0,7);g.fill();g.strokeStyle='#000';g.lineWidth=1;g.stroke()}}
+  }
  if(scr&&tab==='dist'&&S.calL){const a=t(S.calL.a),b=t(S.calL.b);g.strokeStyle='#7dff9b';g.lineWidth=2;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
   for(const q of[a,b]){g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,5,0,7);g.fill();g.strokeStyle='#7dff9b';g.stroke()}
   g.font='700 14px "Noto Sans TC",sans-serif';g.fillStyle='#7dff9b';g.textBaseline='bottom';g.fillText(S.calLen+' cm',(a.x+b.x)/2+8,(a.y+b.y)/2-6)}
@@ -1313,8 +1313,9 @@ function openFile(){const f=$('file');if(lastPt){f.style.left=Math.max(0,lastPt[
 function addSlot(i){upTarget=i;openFile()}
 let upTarget=null;
 function pickFor(i){upTarget=i;$('upd').hidden=true;openFile()}
-$('upb').onclick=()=>{caseNew=null;
+$('upb').onclick=async()=>{caseNew=null;
  if(pt&&dirtyList().includes(cur)){hint('請先按「存檔」，再上傳新的 X 光');return}
+ if(src&&!cmpView()){const r=await ask('加入新照片？','加入新照片後會覆蓋目前的調整，要加入嗎？',[['關閉',0],['確認',1,2]]);if(r!==1)return}
  upTarget=cur;openFile();return;
  const ot=1-cur,o=slotGet(ot),hasO=o&&o.src;
  $('updb').innerHTML=`<button class="pri" data-t="${ot}">${hasO?'取代另一張（'+esc(slotName(ot))+'）':'加入第 '+(ot+1)+' 張來比較'}</button><button data-t="${cur}">取代目前這張${xd?'（'+esc(fmtD(xd))+'）':''}</button>`;
