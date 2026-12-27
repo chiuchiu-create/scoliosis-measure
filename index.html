@@ -260,7 +260,7 @@ body.bound .app>header h1,body.bound .app>header>svg.i{display:none!important}
 #plist .pr{display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:1px}#plist .pr small{font-size:12px;color:var(--mute)}
 #plist.sorting .pc{transition:transform .18s ease}#plist .pc.lift{position:relative;z-index:3;transition:none!important;box-shadow:0 10px 24px rgba(0,0,0,.55);outline:1px solid var(--line)}#plist .pc.lift .hd{color:var(--c3)}
 #plist .pc{min-height:58px;padding:8px 12px}#plist .av{width:40px;height:40px;font-size:17px}
-#plist .pn{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}#plist .pn b{font-size:17px;flex:0 1 auto;min-width:2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#plist .pn .tgs{margin:0;flex-wrap:nowrap;overflow:hidden;flex:0 1 auto;min-width:0}
+#plist .pn{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}#plist .pn b{font-size:17px;flex:none;white-space:nowrap}#plist .pn .tg{flex:none}#plist .pn .tg.t1{padding:4px 6px}#plist .pn .tgs{margin:0;flex-wrap:nowrap;overflow:hidden;flex:0 1 auto;min-width:0}
 .tg{font-size:12px;line-height:1;padding:4px 8px;border-radius:10px;background:#252b34;color:var(--c1);white-space:nowrap}
 .site{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#0f1215}
 .site .sh{display:flex;align-items:center;gap:8px}.site .sh b{flex:1}
@@ -477,7 +477,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-95</p>
+   <p class="note nci" id="ver">版本 2026.12.28-96</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1385,6 +1385,7 @@ function renderHome(){
   $('plist').innerHTML=ps.length?ps.map(p=>{const rs=recsOf(p.id),l=rs[0],mx=l&&l.curves&&l.curves.length?Math.max(...l.curves.map(c=>+c.deg)):null;
    return`<button class="pc ${p.sex==='F'?'sf':p.sex==='M'?'sm':''}" data-p="${esc(p.id)}"><span class="hd" aria-label="壓住拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="pm"><span class="pn"><b>${esc(p.name||'未命名')}</b>${tagsH(p.tags)}</span><small>${esc(ptMeta(p))||'&nbsp;'}</small></span>${l?`<span class="pr">${mx!=null?`<span class="pd">${mx.toFixed(1)}°</span>`:''}<small>${l.xd?fmtD(l.xd):'未填日期'}</small></span>`:''}</button>`}).join('')
    :`<div class="hempty">${PTS.length?(htag&&!q?'這個標籤目前沒有個案':'找不到符合的個案'):'還沒有個案<br><small>按「新增個案」建立第一位；只想量一下，按右上角「只繪圖不建檔」</small>'}</div>`;
+  fitTags();
  }else if(hv==='out'){
   const p=PTS.find(x=>x.id===hp);if(!p){hv='list';renderHome();return}$('obackt').textContent=p.name+'主頁';
   const os=OUTS.filter(o=>o.pid===p.id).sort((a,b)=>b.created-a.created),dt=t=>{const d=new Date(t);return`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -1403,6 +1404,9 @@ function renderHome(){
 function showHome(on){$('home').hidden=!on;if(on)loadAll().then(renderHome)}
 $('hver').textContent=$('ver').textContent;
 $('plist').addEventListener('click',e=>{if(e.target.closest('.hd')||plJust){e.preventDefault();return}const b=e.target.closest('[data-p]');if(b){hp=b.dataset.p;hv='pt';rsel=[];rdel=false;renderHome();$('hbody').scrollTop=0}});
+function fitTags(){$('plist').querySelectorAll('.pn .tgs').forEach(g=>{const ts=[...g.children];if(ts.length<4||g.scrollWidth<=g.clientWidth+1)return;ts.forEach((t,i)=>{if(i>=3){t.title=t.textContent;t.textContent=t.textContent.slice(0,1);t.classList.add('t1')}});const e=document.createElement('span');e.className='tg t1';e.textContent='…';g.appendChild(e);
+ let c=g.querySelectorAll('.t1:not(:last-child)');for(let k=c.length-1;k>=0&&g.scrollWidth>g.clientWidth+1;k--)c[k].remove()})}
+{let pw=0;new ResizeObserver(()=>{const w=Math.round($('plist').clientWidth);if(w&&w!==pw){const was=pw;pw=w;if(was&&!$('hv-list').hidden&&hv==='list')renderHome()}}).observe($('plist'))}
 $('hq').addEventListener('input',renderHome);
 let plD=null,plJust=false;
 $('plist').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();e.stopPropagation();const row=h.closest('.pc'),rows=[...$('plist').querySelectorAll('.pc')];if(rows.length<2)return;
