@@ -470,7 +470,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-86</p>
+   <p class="note nci" id="ver">版本 2026.12.28-87</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1537,12 +1537,12 @@ const LA=[1,1.5,2.5];
 $('lgf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl||lgT<0)return;
  try{let c=await blobCanvas(fl);const m=Math.max(c.width,c.height);if(m>1600){const k=1600/m,t=document.createElement('canvas');t.width=Math.round(c.width*k);t.height=Math.round(c.height*k);t.getContext('2d').drawImage(c,0,0,t.width,t.height);c=t}
   const ar=c.width/c.height,a=LA.reduce((p,q)=>Math.abs(Math.log(q/ar))<Math.abs(Math.log(p/ar))?q:p);
-  LG={img:c,org:c,a,z:1,keys:[],pick:-1};lgRows();lgNote();$('lgc').hidden=false;lgSeg();requestAnimationFrame(()=>lgFit(true))}catch(_){toast('讀不到這張圖片')}};
+  LG={img:c,org:c,a,z:1,keys:[],pick:-1,tip:null};lgRows();lgNote();$('lgc').hidden=false;lgSeg();requestAnimationFrame(()=>lgFit(true))}catch(_){toast('讀不到這張圖片')}};
 function lgRows(){const L=$('lgtr');$('lgk').checked=LG.keys.some(k=>k.c);$('lgcv').classList.toggle('pk',LG.pick>=0);L.innerHTML=LG.keys.map((k,i)=>`<div class="kr"><button type="button" data-kp="${i}" class="${LG.pick===i?'on':''}" aria-label="滴管選色"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5M17 2l5 5-3 3-5-5zM14 7l-9 9-1 4 4-1 9-9"/></svg></button><i class="${k.c?'':'no'}" style="${k.c?'background:rgb('+k.c.map(Math.round)+')':''}"></i><input type="range" min="0" max="100" step="1" value="${k.p}" data-ki="${i}" aria-label="這個顏色的濃淡" ${k.c?'':'disabled'}><output>${k.p}%</output><button type="button" data-kx="${i}">刪除</button></div>`).join('');lgNote()}
-$('lgadd').onclick=()=>{if(!LG)return;LG.keys.push({c:null,p:100});LG.pick=LG.keys.length-1;lgRows()};
-$('lgtr').addEventListener('input',e=>{const i=e.target.dataset.ki;if(i==null)return;LG.keys[i].p=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+'%';lgKeyLater()});
-$('lgtr').addEventListener('click',e=>{const p=e.target.closest('[data-kp]');if(p){const i=+p.dataset.kp;LG.pick=LG.pick===i?-1:i;lgRows();return}const b=e.target.closest('[data-kx]');if(!b)return;const i=+b.dataset.kx;LG.keys.splice(i,1);LG.pick=LG.pick===i?-1:LG.pick>i?LG.pick-1:LG.pick;lgRows();lgKey()});
-function lgNote(){$('lgn').textContent=LG&&LG.pick>=0?'滴管已啟用：點一下 logo 上要去掉的顏色（例如背景色）。':LG&&LG.keys.some(k=>k.c)?'拉滑桿調整這個顏色的濃淡：最右邊 100% 是原圖，最左邊 0% 完全透明。要調別的顏色，再按「＋ 新增滴管」。格子花紋代表透明。':'拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。'}
+$('lgadd').onclick=()=>{if(!LG)return;LG.keys.push({c:null,p:100});lgPickOn(LG.keys.length-1)};
+$('lgtr').addEventListener('input',e=>{const i=e.target.dataset.ki;if(i==null)return;lgPickOff();LG.keys[i].p=+e.target.value;e.target.nextElementSibling.textContent=e.target.value+'%';lgKeyLater()});
+$('lgtr').addEventListener('click',e=>{const p=e.target.closest('[data-kp]');if(p){const i=+p.dataset.kp;lgPickOn(LG.pick===i?-1:i);return}const b=e.target.closest('[data-kx]');if(!b)return;const i=+b.dataset.kx;LG.keys.splice(i,1);LG.pick=LG.pick===i?-1:LG.pick>i?LG.pick-1:LG.pick;lgRows();lgKey()});
+function lgNote(){$('lgn').textContent=LG&&LG.pick>=0?'滴管已啟用：拖曳手手，把指揮棒尖端移到要去掉的顏色（例如背景色），放開就選好了；也可以直接點那個顏色。選好後拉滑桿調濃淡。':LG&&LG.keys.some(k=>k.c)?'拉滑桿調整這個顏色的濃淡：最右邊 100% 是原圖，最左邊 0% 完全透明。要調別的顏色，再按「＋ 新增滴管」。格子花紋代表透明。':'拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。'}
 function lgAutoKey(){const c=LG.org,g=c.getContext('2d'),w=c.width,h=c.height,d=g.getImageData(0,0,w,h).data,m=new Map(),add=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]<16)return;const k=(d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4),e=m.get(k)||[0,0,0,0];e[0]+=d[i];e[1]+=d[i+1];e[2]+=d[i+2];e[3]++;m.set(k,e)};
  const st=Math.max(1,Math.floor((w+h)/400));for(let x=0;x<w;x+=st){add(x,0);add(x,h-1)}for(let y=0;y<h;y+=st){add(0,y);add(w-1,y)}
  let b=null;for(const e of m.values())if(!b||e[3]>b[3])b=e;return b?[b[0]/b[3],b[1]/b[3],b[2]/b[3]]:[255,255,255]}
@@ -1553,29 +1553,36 @@ function lgKey(){if(!LG)return;LG.bb=null;const K=LG.keys.filter(k=>k.c&&k.p<100
  let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  LG.bb=x1>=0?[x0,y0,x1+1,y1+1]:null;g.putImageData(im,0,0);LG.img=c;lgDraw()}
 function lgKeyLater(){cancelAnimationFrame(lgKT);lgKT=requestAnimationFrame(lgKey)}
-function lgPick(p){if(!LG||LG.pick<0)return;const s=LG.base*LG.z,w=LG.org.width*s,h=LG.org.height*s,x=Math.floor((p.x-(LG.cx-w/2))/s),y=Math.floor((p.y-(LG.cy-h/2))/s);if(x<0||y<0||x>=LG.org.width||y>=LG.org.height)return;
- const d=LG.org.getContext('2d').getImageData(x,y,1,1).data;if(d[3]<16)return;const i=LG.pick;LG.keys[i].c=[d[0],d[1],d[2]];LG.pick=-1;lgRows();const r=$('lgtr').children[i];r&&r.scrollIntoView({block:'nearest',behavior:'smooth'});lgKey()}
+function lgSample(p){const s=LG.base*LG.z,w=LG.org.width*s,h=LG.org.height*s,x=Math.floor((p.x-(LG.cx-w/2))/s),y=Math.floor((p.y-(LG.cy-h/2))/s);if(x<0||y<0||x>=LG.org.width||y>=LG.org.height)return null;
+ const d=LG.org.getContext('2d').getImageData(x,y,1,1).data;return d[3]<16?null:[d[0],d[1],d[2]]}
+function lgLive(){const c=lgSample(LG.tip),r=$('lgtr').children[LG.pick],sw=r&&r.querySelector('i');if(sw){sw.className=c?'':'no';sw.style.background=c?'rgb('+c+')':''}return c}
+function lgPick(p){if(!LG||LG.pick<0)return;if(p)LG.tip={x:p.x,y:p.y};const c=lgSample(LG.tip);if(!c){lgDraw();return}const i=LG.pick;LG.keys[i].c=c;lgRows();lgKey()}
+function lgPickOn(i){LG.pick=i;if(i>=0&&!LG.tip)LG.tip={x:LG.f.x+LG.f.w/2,y:LG.f.y+LG.f.h/2};lgRows();lgDraw()}
+function lgPickOff(){if(LG.pick<0)return;LG.pick=-1;$('lgcv').classList.remove('pk');$('lgtr').querySelectorAll('[data-kp].on').forEach(b=>b.classList.remove('on'));lgNote();lgDraw()}
+function lgHand(g){if(LG.pick<0||!LG.tip)return;const p=LG.tip;g.save();g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;g.beginPath();g.arc(p.x,p.y,7,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();g.arc(p.x,p.y,7,0,7);g.stroke();
+ if(HAND.complete&&HAND.naturalWidth){g.translate(p.x,p.y);g.rotate(Math.atan2(PU.y,PU.x)-HA);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6;g.shadowOffsetY=2;g.drawImage(HAND,-HT.x*HK,-HT.y*HK,HAND.naturalWidth*HK,HAND.naturalHeight*HK)}g.restore()}
 function lgSeg(){$('lga').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.a===LG.a))}
 function lgFit(reset){if(!LG)return;const cv=$('lgcv'),r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;LG.W=r.width;LG.H=r.height;cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);LG.dp=dp;
  let fw=r.width*.84,fh=fw/LG.a;if(fh>r.height*.8){fh=r.height*.8;fw=fh*LG.a}LG.f={x:(r.width-fw)/2,y:(r.height-fh)/2,w:fw,h:fh};LG.base=Math.min(fw/LG.img.width,fh/LG.img.height);
  if(reset){LG.z=1;LG.cx=r.width/2;LG.cy=r.height/2}$('lgz').value=LG.z;lgDraw()}
 function lgDraw(){const g=$('lgcv').getContext('2d'),f=LG.f,s=LG.base*LG.z,w=LG.img.width*s,h=LG.img.height*s;g.setTransform(LG.dp,0,0,LG.dp,0,0);g.fillStyle='#2b2f36';g.fillRect(0,0,LG.W,LG.H);if($('lgk').checked){const q=10;for(let yy=0;yy<f.h;yy+=q)for(let xx=0;xx<f.w;xx+=q){g.fillStyle=((xx+yy)/q)%2?'#cfd3d8':'#fff';g.fillRect(f.x+xx,f.y+yy,Math.min(q,f.w-xx),Math.min(q,f.h-yy))}}else{g.fillStyle='#fff';g.fillRect(f.x,f.y,f.w,f.h)}
  g.imageSmoothingQuality='high';g.drawImage(LG.img,LG.cx-w/2,LG.cy-h/2,w,h);g.fillStyle='rgba(20,23,28,.72)';g.beginPath();g.rect(0,0,LG.W,LG.H);g.rect(f.x,f.y,f.w,f.h);g.fill('evenodd');
- g.strokeStyle='#ffc04d';g.lineWidth=2;g.strokeRect(f.x,f.y,f.w,f.h);$('olgz').textContent=Math.round(LG.z*100)+'%'}
+ g.strokeStyle='#ffc04d';g.lineWidth=2;g.strokeRect(f.x,f.y,f.w,f.h);lgHand(g);$('olgz').textContent=Math.round(LG.z*100)+'%'}
 $('lgct').onclick=e=>{const b=e.target.closest('button');if(!b||!LG)return;const f=LG.f,s=LG.base*LG.z,I=LG.img,bb=LG.bb||[0,0,I.width,I.height];if(b.dataset.c==='h')LG.cx=f.x+f.w/2-((bb[0]+bb[2])/2-I.width/2)*s;else LG.cy=f.y+f.h/2-((bb[1]+bb[3])/2-I.height/2)*s;lgDraw()};
 $('lga').onclick=e=>{const b=e.target.closest('button');if(!b||!LG)return;LG.a=+b.dataset.a;lgSeg();lgFit(true)};
 $('lgz').addEventListener('input',e=>{if(!LG)return;LG.z=+e.target.value;lgDraw()});
 const lgP=new Map();let lgG=null;
 const lgPos=e=>{const r=$('lgcv').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-function lgStart(){const v=[...lgP.values()];if(v.length===1)lgG={x:v[0].x,y:v[0].y,cx:LG.cx,cy:LG.cy};else if(v.length===2){const[a,b]=v;lgG={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},z:LG.z,cx:LG.cx,cy:LG.cy}}else lgG=null}
+function lgStart(){const v=[...lgP.values()];if(v.length===1)lgG=LG.pick>=0&&LG.tip?{x:v[0].x,y:v[0].y,tx:LG.tip.x,ty:LG.tip.y,pk:1}:{x:v[0].x,y:v[0].y,cx:LG.cx,cy:LG.cy};else if(v.length===2){const[a,b]=v;lgG={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},z:LG.z,cx:LG.cx,cy:LG.cy}}else lgG=null}
 let lgTap=null;
 $('lgcv').addEventListener('pointerdown',e=>{if(!LG)return;e.preventDefault();$('lgcv').setPointerCapture(e.pointerId);const p=lgPos(e);lgP.set(e.pointerId,p);lgTap=lgP.size===1?{...p,t:Date.now()}:null;lgStart()});
 $('lgcv').addEventListener('pointermove',e=>{if(!LG||!lgP.has(e.pointerId)||!lgG)return;lgP.set(e.pointerId,lgPos(e));const v=[...lgP.values()];
  if(lgTap&&Math.hypot(v[0].x-lgTap.x,v[0].y-lgTap.y)>6)lgTap=null;
- if(v.length===1&&lgG.d==null){LG.cx=lgG.cx+v[0].x-lgG.x;LG.cy=lgG.cy+v[0].y-lgG.y}
+ if(v.length===1&&lgG.pk){LG.tip={x:Math.max(0,Math.min(LG.W,lgG.tx+v[0].x-lgG.x)),y:Math.max(0,Math.min(LG.H,lgG.ty+v[0].y-lgG.y))};lgLive()}
+ else if(v.length===1&&lgG.d==null){LG.cx=lgG.cx+v[0].x-lgG.x;LG.cy=lgG.cy+v[0].y-lgG.y}
  else if(v.length===2&&lgG.d){const[a,b]=v,d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},z=Math.max(.3,Math.min(4,lgG.z*d/lgG.d)),k=z/lgG.z;LG.z=z;LG.cx=m.x+(lgG.cx-lgG.m.x)*k;LG.cy=m.y+(lgG.cy-lgG.m.y)*k;$('lgz').value=z}
  lgDraw()});
-for(const t of['pointerup','pointercancel'])$('lgcv').addEventListener(t,e=>{if(t==='pointerup'&&lgTap&&lgP.size===1&&Date.now()-lgTap.t<400&&LG){const tp=lgTap;lgTap=null;lgP.delete(e.pointerId);lgStart();lgPick(tp);return}lgTap=null;lgP.delete(e.pointerId);lgStart()});
+for(const t of['pointerup','pointercancel'])$('lgcv').addEventListener(t,e=>{if(t==='pointerup'&&lgTap&&lgP.size===1&&Date.now()-lgTap.t<400&&LG){const tp=lgTap;lgTap=null;lgP.delete(e.pointerId);lgStart();lgPick(tp);return}const wasPk=lgG&&lgG.pk&&!lgTap;lgTap=null;lgP.delete(e.pointerId);lgStart();if(wasPk&&t==='pointerup')lgPick()});
 $('lgcv').addEventListener('wheel',e=>{if(!LG)return;e.preventDefault();LG.z=Math.max(.3,Math.min(4,LG.z*Math.exp(-e.deltaY*.0015)));$('lgz').value=LG.z;lgDraw()},{passive:false});
 $('lgq').onclick=()=>{$('lgc').hidden=true;LG=null};
 $('lgok').onclick=()=>{if(!LG||!UF||!UF.sites[lgT])return;const f=LG.f,OW=Math.round(LG.a>=1?600:600*LG.a),OH=Math.round(OW/LG.a),k=OW/f.w,s=LG.base*LG.z,w=LG.img.width*s,h=LG.img.height*s;
