@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>脊椎側彎量測（比較版測試）</title>
+<title>脊椎側彎X光繪圖（個案測試版）</title>
 <meta name="claude:search" content="脊椎側彎 Cobb 角量測工具：上傳 X 光或照片，在影像上畫兩條終板線自動算出 Cobb 角度，可標示每一節椎體名稱，並調整亮度、對比、曝光、反相、旋轉、左右反轉、裁切、拉直與梯形（透視）修正；每個 Cobb 角可命名，並可鎖定畫面只做縮放移動，可加垂直線並以比例尺量測各椎節到垂直線的水平距離，填入個案、治療師與 X 光日期後輸出含標記的圖片。深色看片介面，支援手機、平板與電腦，類似量角器或骨科看片軟體。">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="../icons/icon-192.png">
@@ -186,6 +186,42 @@ textarea{resize:vertical;min-height:70px;font:inherit}
  #res div{font-size:15px;padding:2px 10px}
  .hidem{display:none}
 }
+#home{position:fixed;inset:0;z-index:50;background:var(--panel);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#home .hlogo{width:32px;height:32px;border-radius:8px;flex:none}
+.hbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
+.hbody section{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.hbody h2{font-size:15px;margin:4px 0 0;color:var(--mute);font-weight:500}
+#hq{flex:1 1 0}#hadd{flex:0 0 auto}
+.pc,.ro{width:100%;justify-content:flex-start;text-align:left;gap:12px;padding:10px 12px;min-height:72px;background:var(--panel);border-radius:14px}
+.av{width:44px;height:44px;border-radius:50%;background:#2a3039;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+.av.f{background:#4a2a33;color:#ffb3b6}.av.m{background:#1f3a44;color:#9fe3ea}
+.pm{display:flex;flex-direction:column;flex:1;min-width:0;gap:1px}
+.pm>b{font-size:17px}.pm small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm small.cv{white-space:normal;color:var(--ink);font-size:13px}.pm .cv b{color:var(--c3)}
+.pd{font-size:20px;font-weight:700;color:var(--c3);flex:none}
+.hempty{text-align:center;color:var(--mute);padding:36px 10px;line-height:1.8}
+.hempty small{font-size:13px}
+.ptinfo .pn{font-size:22px;display:block;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}.kv span{color:var(--mute)}
+.rc{display:flex;gap:8px;align-items:stretch}.rc .ro{flex:1;min-width:0}
+.ro img,.ro .ph{width:54px;height:70px;object-fit:cover;border-radius:8px;background:#000;flex:none}
+.rc.on .ro{border-color:var(--acc)}
+.rk{width:52px;flex:none;border-radius:14px;font-size:20px;font-weight:700;padding:0}
+.rk[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rx,button.dng{color:#ff8a8e;border-color:#5a2a2e}.rx{flex:none;padding:0 14px;border-radius:14px}
+#cmpbar{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(rgba(13,15,18,0),var(--bg) 35%)}
+#cmpbar button{width:100%}
+.hfoot{margin-top:14px}
+.seg button{flex:1 1 0}
+#pf{z-index:70}#cfm{z-index:80}
+#pf .box{max-height:100%;overflow-y:auto}
+#bkf{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#svb{border-color:var(--c1);color:var(--c1);min-height:40px;padding:0 12px;position:relative;white-space:nowrap}
+#svb.dirty::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#hb{min-height:40px;padding:0 10px 0 4px;white-space:nowrap}
+#htoast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(13,15,18,.94);border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:14px;z-index:90;white-space:nowrap;pointer-events:none}
+@media(max-width:820px){.app>header>svg.i{display:none}header h1{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;font-size:16px}header{gap:8px}}
+@media(max-width:480px){#cbt .bt{display:none}#cbt button{padding:0 10px;min-width:40px}header:has(#cbt:not([hidden])) h1{display:none}header{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -194,12 +230,47 @@ textarea{resize:vertical;min-height:70px;font:inherit}
  <div class="sp-row"><svg class="sp-a" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="30" fill="#16191e"/><g transform="rotate(-29.6 66.0 20.0)"><rect class="v" style="animation-delay:0.32s" x="54.0" y="15.0" width="24" height="10" rx="3"/></g><g transform="rotate(-27.7 73.7 33.8)"><rect class="v" style="animation-delay:0.44s" x="61.7" y="28.8" width="24" height="10" rx="3"/></g><g transform="rotate(-21.9 80.1 47.6)"><rect class="v" style="animation-delay:0.56s" x="68.1" y="42.6" width="24" height="10" rx="3"/></g><g transform="rotate(-12.3 84.5 61.4)"><rect class="v" style="animation-delay:0.68s" x="72.5" y="56.4" width="24" height="10" rx="3"/></g><g transform="rotate(-0.0 86.0 75.2)"><rect class="v" style="animation-delay:0.80s" x="74.0" y="70.2" width="24" height="10" rx="3"/></g><g transform="rotate(12.3 84.5 89.0)"><rect class="v" style="animation-delay:0.92s" x="72.5" y="84.0" width="24" height="10" rx="3"/></g><g transform="rotate(21.9 80.1 102.8)"><rect class="v" style="animation-delay:1.04s" x="68.1" y="97.8" width="24" height="10" rx="3"/></g><g transform="rotate(27.7 73.7 116.6)"><rect class="v" style="animation-delay:1.16s" x="61.7" y="111.6" width="24" height="10" rx="3"/></g><g transform="rotate(29.6 66.0 130.4)"><rect class="v" style="animation-delay:1.28s" x="54.0" y="125.4" width="24" height="10" rx="3"/></g><line class="l1" x1="44.6" y1="45.2" x2="108.3" y2="11.7" stroke="#6fcfd6"/><line class="l2" x1="44.6" y1="105.2" x2="108.3" y2="138.7" stroke="#ee8a8f"/><text class="dg" x="10" y="80">25°</text><g class="hat"><g class="hw"><path d="M106 2 C108 -22 132 -36 154 -30 C169 -25 175 -6 171 32 C167 18 162 11 157 16 C155 19 154 21 153 24 A33 33 0 0 0 106 2 Z" fill="#e23b3b"/><path d="M114 -6 C122 -24 140 -32 156 -27" fill="none" stroke="#ff8a8a" stroke-width="3" stroke-linecap="round" opacity=".6"/><path d="M158 5 C163 3 168 9 170 22" fill="none" stroke="#a82222" stroke-width="2.5" stroke-linecap="round" opacity=".5"/><path d="M107 1 A33 33 0 0 1 153 25" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="13" stroke-linecap="round" transform="translate(1.5 2.5)"/><path d="M107 1 A33 33 0 0 1 153 25" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><circle cx="171" cy="36" r="7" fill="#fff" stroke="#d5d9de" stroke-width="1.5"/></g></g></svg><div class="sp-lg"><img class="sp-b" src="../icons/logo.png" alt="勁好物理治療所"><svg class="bells" viewBox="0 0 100 100" aria-hidden="true"><g class="bel bl1"><g transform="translate(37 27) rotate(14)"><path d="M0 0C-9 0-13 8-13 18C-13 27-16 31-19 34H19C16 31 13 27 13 18C13 8 9 0 0 0Z" fill="#f7bd32" stroke="#c98a12" stroke-width="1.6"/><path d="M-7 7C-9 13-9 21-11 28" fill="none" stroke="#ffe48f" stroke-width="3" stroke-linecap="round"/><path d="M-10 22H10" stroke="#e2a01e" stroke-width="2" stroke-linecap="round"/><rect x="-21" y="32" width="42" height="6" rx="3" fill="#eaa520" stroke="#c98a12" stroke-width="1.4"/><circle cy="41" r="4.5" fill="#c98a12"/></g></g><g class="bel bl2"><g transform="translate(63 27) rotate(-14)"><path d="M0 0C-9 0-13 8-13 18C-13 27-16 31-19 34H19C16 31 13 27 13 18C13 8 9 0 0 0Z" fill="#f7bd32" stroke="#c98a12" stroke-width="1.6"/><path d="M-7 7C-9 13-9 21-11 28" fill="none" stroke="#ffe48f" stroke-width="3" stroke-linecap="round"/><path d="M-10 22H10" stroke="#e2a01e" stroke-width="2" stroke-linecap="round"/><rect x="-21" y="32" width="42" height="6" rx="3" fill="#eaa520" stroke="#c98a12" stroke-width="1.4"/><circle cy="41" r="4.5" fill="#c98a12"/></g></g><g><path d="M48 21C40 10 28 12 30 19C32 25 42 24 48 22Z" fill="#e23b3b" stroke="#a82222" stroke-width="1.4"/><path d="M52 21C60 10 72 12 70 19C68 25 58 24 52 22Z" fill="#e23b3b" stroke="#a82222" stroke-width="1.4"/><path d="M48 23L42 34L46 33L48 37L50 24Z" fill="#c92d2d"/><path d="M52 23L58 34L54 33L52 37L50 24Z" fill="#c92d2d"/><circle cx="50" cy="22" r="4.5" fill="#f04848" stroke="#a82222" stroke-width="1.4"/></g></svg></div></div>
  <p class="sp-ver" id="spv"></p>
 </div>
+<div id="home">
+ <header><img class="hlogo" src="../icons/icon-192.png" alt=""><h1>脊椎側彎X光繪圖</h1><span class="sp"></span><button id="hquick" type="button">快速量測</button></header>
+ <div class="hbody" id="hbody">
+  <section id="hv-list">
+   <div class="row"><input type="text" id="hq" placeholder="搜尋個案姓名" autocomplete="off" enterkeyhint="search" aria-label="搜尋個案姓名"><button class="pri" id="hadd" type="button">＋ 新增個案</button></div>
+   <div id="plist" style="display:flex;flex-direction:column;gap:8px"></div>
+   <div class="row hfoot"><button id="bkx" type="button">匯出備份</button><button id="bki" type="button">匯入備份</button></div>
+   <p class="note">個案資料只存在這台裝置，不會上傳。從主畫面刪除 app 會一併刪除資料，請定期「匯出備份」存到「檔案」或 iCloud Drive。</p>
+   <p class="note" id="hver"></p>
+  </section>
+  <section id="hv-pt" hidden>
+   <div class="row" style="align-items:center"><button id="hback" type="button" style="flex:0 0 auto;padding-left:6px"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案列表</button><span style="flex:1"></span><button id="pedit" type="button" style="flex:0 0 auto">編輯資料</button></div>
+   <div class="card ptinfo" id="pinfo"></div>
+   <button class="pri" id="radd" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新增 X 光</button>
+   <div class="row" style="align-items:center;margin-top:6px"><h2 style="flex:1">X 光紀錄</h2><button id="rdel" type="button" style="flex:0 0 auto;min-height:36px">刪除紀錄</button></div>
+   <div id="rlist" style="display:flex;flex-direction:column;gap:8px"></div>
+   <div id="cmpbar"><button class="pri" id="rcmp" type="button" disabled>比較</button></div>
+  </section>
+ </div>
+ <div id="htoast" hidden></div>
+</div>
+<div id="pf" class="modal" hidden><form class="box" id="pff" novalidate>
+ <b id="pft">新增個案</b>
+ <div class="fl"><label for="pfn">姓名</label><input type="text" id="pfn" maxlength="30" autocomplete="off"></div>
+ <div class="fl"><label>性別</label><div class="row seg" id="pfs"><button type="button" data-v="M">男</button><button type="button" data-v="F">女</button></div></div>
+ <div class="fl"><label for="pfb">生日</label><input type="date" id="pfb"></div>
+ <div class="fl"><label for="pfd">初診日期</label><input type="date" id="pfd"></div>
+ <div class="fl"><label for="pfr">Risser 分級</label><select id="pfr"><option value="">未評估</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+ <div class="row"><button type="button" id="pfq">取消</button><button class="pri" type="submit">儲存</button></div>
+ <button type="button" id="pfx" class="dng">刪除這位個案</button>
+</form></div>
+<div id="cfm" class="modal" hidden><div class="box"><b id="cfmt"></b><p class="note" id="cfmm" style="font-size:15px"></p><div id="cfmb" style="display:flex;flex-direction:column;gap:8px"></div></div></div>
+<input id="bkf" type="file" accept=".json,application/json">
 <div class="app">
 <header>
+ <button id="hb" type="button" aria-label="回到個案"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案</button>
  <svg class="i" viewBox="0 0 24 24" style="color:var(--acc)"><path d="M12 2c-2 3 2 5 0 8s2 5 0 8-1 4 0 4"/><path d="M8 5h8M7 9.5h9M8 14h8M8.5 18.5h7"/></svg>
- <h1>脊椎側彎量測 <small style="font-size:12px;color:var(--c3);font-weight:500">測試版</small></h1>
+ <h1><span id="apn">脊椎側彎X光繪圖</span> <small style="font-size:12px;color:var(--c3);font-weight:500">測試版</small></h1>
  <span class="sp"></span>
- <span id="cbt" hidden><button id="cgrid" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>網格</button><button id="clock" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>鎖定</button></span>
+ <span id="cbt" hidden><button id="cgrid" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span class="bt">網格</span></button><button id="clock" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="bt">鎖定</span></button></span>
+ <button id="svb" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>存檔</button>
  <button class="up" id="upb" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>上傳影像</button>
  <input id="file" type="file" accept="image/*">
  <claude-share></claude-share>
@@ -303,7 +374,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-53 比較版測試</p>
+   <p class="note" id="ver">版本 2026.12.27-54 測試版</p>
   </div>
  </aside>
 </main>
@@ -341,7 +412,7 @@ const ALL=NAMES.flatMap(g=>g[1]);
 let src=null,srcData=null,proc=document.createElement('canvas'),pctx=proc.getContext('2d');
 let S={lines:[],labels:[],adj:{b:0,c:0,e:0,inv:false},chain:false,lw:1,plumb:null,pw:1,calL:null,calLen:10,showD:true,next:'T1',down:true,memo:''};
 let V={s:1,x:0,y:0},W=0,H=0,dpr=1;
-let clipL=0,calMode=false,boxes=[],locked=false,tab='cobb',panOn=false,sel=null,pending=null,drag=null,hist=[],fut=[],loupe=null,demo=true;
+let rec=null,pt=null,caseNew=null,clipL=0,calMode=false,boxes=[],locked=false,tab='cobb',panOn=false,sel=null,pending=null,drag=null,hist=[],fut=[],loupe=null,demo=true;
 const pointers=new Map();let pinch=null;
 
 /* ---------- image ---------- */
@@ -358,7 +429,7 @@ function loadFile(f){if(prev)prevEnd();
   const M=2600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));
   const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
   const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  hist=[];fut=[];S.lines=[];S.labels=[];S.next=null;S.down=true;S.adj={b:0,c:0,e:0,inv:false};S.plumb=null;S.calL=null;sel=null;pending=null;
+  hist=[];fut=[];S.lines=[];S.labels=[];S.next=null;S.down=true;S.adj={b:0,c:0,e:0,inv:false};S.plumb=null;S.calL=null;sel=null;pending=null;rec=null;
   syncAdj();setSource(c,false);ui();askDate();
  };
  im.onerror=()=>{URL.revokeObjectURL(url);hint('這個檔案無法讀取，請改用 JPG 或 PNG')};
@@ -678,7 +749,7 @@ function ui(){
  if(tab==='dist')distUI();
  ageUI();
  if(prev){$('lk').style.display='none';$('hint').hidden=true;for(const id of['slots','cbt']){const e=$(id);if(e)e.hidden=true}}
- cmpBtns();if(tab==='cmp')cmpUI();
+ cmpBtns();if(tab==='cmp')cmpUI();bindUI();
  draw();
 }
 function setTab(t){
@@ -751,7 +822,7 @@ function infoLines(){
  const ps=pairs(),fd=x=>x?x.replace(/-/g,'/'):'',iv=id=>$(id).value.trim(),bd=iv('bday'),ag=ageStr(bd,iv('xdate'));
  const lines=[ps.length?ps.map((p,i)=>labelName(i)+'  '+p.deg.toFixed(1)+'°').join('　　'):'未量測 Cobb 角'];
  const d=new Date(),md=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
- const i1=[iv('pname')&&'個案：'+iv('pname'),bd&&'生日：'+fd(bd)+(ag?'（'+ag+'）':'')].filter(Boolean).join('　　');
+ const i1=[iv('pname')&&'個案：'+iv('pname'),pt&&SEX[pt.sex]&&'性別：'+SEX[pt.sex],bd&&'生日：'+fd(bd)+(ag?'（'+ag+'）':'')].filter(Boolean).join('　　');
  const i2=[iv('xdate')&&'X 光日期：'+fd(iv('xdate')),$('stamp').checked&&'量測日期：'+md].filter(Boolean).join('　　');
  const i3=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');
  for(const x of[i1,i2,i3])if(x)lines.push(x);
@@ -953,9 +1024,9 @@ try{for(const id of['tname','unit']){const v=localStorage.getItem('cobb_'+id);if
 
 /* ---------- two images & compare ---------- */
 let xd='',cur=0,slots=[null,null],CV=[null,null],CF=[1,1],cGrid=false,cLock=false;
-const cap=()=>({src,srcData,proc,pctx,S,V,hist,fut,demo,sel,pending,xd});
-function put(o){({src,srcData,proc,pctx,S,V,hist,fut,demo,sel,pending,xd}=o)}
-function blankSlot(){const c=document.createElement('canvas');return{src:null,srcData:null,proc:c,pctx:c.getContext('2d'),S:{lines:[],labels:[],adj:{b:0,c:0,e:0,inv:false},chain:false,lw:S.lw,plumb:null,pw:S.pw,calL:null,calLen:10,showD:S.showD,next:null,down:true,memo:''},V:{s:1,x:0,y:0},hist:[],fut:[],demo:false,sel:null,pending:null,xd:''}}
+const cap=()=>({src,srcData,proc,pctx,S,V,hist,fut,demo,sel,pending,xd,rec});
+function put(o){({src,srcData,proc,pctx,S,V,hist,fut,demo,sel,pending,xd,rec}=o)}
+function blankSlot(){const c=document.createElement('canvas');return{src:null,srcData:null,proc:c,pctx:c.getContext('2d'),S:{lines:[],labels:[],adj:{b:0,c:0,e:0,inv:false},chain:false,lw:S.lw,plumb:null,pw:S.pw,calL:null,calLen:10,showD:S.showD,next:null,down:true,memo:''},V:{s:1,x:0,y:0},hist:[],fut:[],demo:false,sel:null,pending:null,xd:'',rec:null}}
 const slotGet=i=>i===cur?cap():slots[i];
 function withSlot(i,fn){if(i===cur)return fn();const me=cap();put(slots[i]);try{return fn()}finally{put(me)}}
 const fmtD=d=>d?d.replace(/-/g,'/'):'';
@@ -1054,7 +1125,7 @@ function buildCmp(){
  const f=(v,n,u)=>v==null?'—':v.toFixed(n)+u;
  d.curves.forEach(c=>lines.push(`${c.name}　${f(c.a,1,'°')} → ${f(c.b,1,'°')}${c.a!=null&&c.b!=null?'（'+sg(c.b-c.a,1)+'°）':''}`));
  if(d.dists.length){const u=d.cm?' cm':' px',n=d.cm?2:0;lines.push('距垂直線　'+d.dists.map(x=>`${x.t} ${f(x.a,n,'')}→${f(x.b,n,u)}`).join('　'))}
- const i1=[iv('pname')&&'個案：'+iv('pname'),bd&&'生日：'+fd(bd)].filter(Boolean).join('　　');if(i1)lines.push(i1);
+ const i1=[iv('pname')&&'個案：'+iv('pname'),pt&&SEX[pt.sex]&&'性別：'+SEX[pt.sex],bd&&'生日：'+fd(bd)].filter(Boolean).join('　　');if(i1)lines.push(i1);
  const i2=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');if(i2)lines.push(i2);
  const dt=new Date();if($('stamp').checked)lines.push(`量測日期 ${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`);
  if(iv('memo'))lines.push(...iv('memo').split('\n'));
@@ -1074,7 +1145,7 @@ function openFile(){const f=$('file');if(lastPt){f.style.left=Math.max(0,lastPt[
 function addSlot(i){upTarget=i;openFile()}
 let upTarget=null;
 function pickFor(i){upTarget=i;$('upd').hidden=true;openFile()}
-$('upb').onclick=()=>{
+$('upb').onclick=()=>{caseNew=null;
  if(!src||demo){upTarget=cur;openFile();return}
  const ot=1-cur,o=slotGet(ot),hasO=o&&o.src;
  $('updb').innerHTML=`<button class="pri" data-t="${ot}">${hasO?'取代另一張（'+esc(slotName(ot))+'）':'加入第 '+(ot+1)+' 張來比較'}</button><button data-t="${cur}">取代目前這張${xd?'（'+esc(fmtD(xd))+'）':''}</button>`;
@@ -1083,7 +1154,7 @@ $('upb').onclick=()=>{
 $('updb').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)pickFor(+b.dataset.t)});
 $('updq').onclick=()=>$('upd').hidden=true;
 $('upd').addEventListener('click',e=>{if(e.target.id==='upd')$('upd').hidden=true});
-$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';const t=upTarget==null?cur:upTarget;upTarget=null;if(!f)return;if(t!==cur){if(tab==='cmp')setTab('cobb');switchSlot(t)}else if(tab==='cmp')setTab('cobb');loadFile(f)};
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(caseNew){const p=caseNew;caseNew=null;if(!f)return;openCase(p,[]).then(()=>loadFile(f));return}const t=upTarget==null?cur:upTarget;upTarget=null;if(!f)return;if(t!==cur){if(tab==='cmp')setTab('cobb');switchSlot(t)}else if(tab==='cmp')setTab('cobb');loadFile(f)};
 function dtLabel(){const v=$('dti').value;$('dtl').textContent=v?fmtD(v):'點這裡選日期';$('dti').parentNode.classList.toggle('empty',!v)}
 $('dti').addEventListener('input',dtLabel);$('dti').addEventListener('change',dtLabel);
 $('dti').addEventListener('click',e=>{try{e.target.showPicker()}catch(_){}});
@@ -1093,10 +1164,152 @@ $('dtx').onclick=()=>$('dtd').hidden=true;
 function cmpSlotAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return o[j]}return -1}
 $('cmpt').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addSlot(+b.dataset.add)});
 
+/* ---------- cases (個案) ---------- */
+const SEX={M:'男',F:'女'};
+let dbp=null;
+function idb(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB){rej(new Error('noidb'));return}const q=indexedDB.open('jinhao-cases',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('pts',{keyPath:'id'});d.createObjectStore('recs',{keyPath:'id'}).createIndex('pid','pid');d.createObjectStore('imgs',{keyPath:'id'})};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}).catch(e=>{dbp=null;throw e}))}
+function dbRun(st,mode,fn){return idb().then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode);let out;fn(t,v=>out=v);t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error)}))}
+const dbAll=s=>dbRun([s],'readonly',(t,set)=>{const q=t.objectStore(s).getAll();q.onsuccess=()=>set(q.result)});
+const dbGet=(s,k)=>dbRun([s],'readonly',(t,set)=>{const q=t.objectStore(s).get(k);q.onsuccess=()=>set(q.result)});
+const nid=()=>(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const sigOf=(s,x)=>JSON.stringify([{...s,next:0,down:0},x||'']);
+let PTS=[],RECS=[],hv='list',hp=null,rsel=[],rdel=false,toastT=0,persisted=false;
+function toast(t){if($('home').hidden){hint(t);return}const n=$('htoast');n.textContent=t;n.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>n.hidden=true,2600)}
+function persist(){if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist().catch(()=>{})}}
+async function loadAll(){try{[PTS,RECS]=await Promise.all([dbAll('pts'),dbAll('recs')])}catch(e){PTS=[];RECS=[];toast('這個環境無法存取個案資料')}}
+const recsOf=id=>RECS.filter(r=>r.pid===id).sort((a,b)=>(b.xd||'').localeCompare(a.xd||'')||b.created-a.created);
+const hasR=p=>p.risser!==''&&p.risser!=null;
+function ptMeta(p){const a=p.bday&&ageStr(p.bday);return[SEX[p.sex],a?a.split(' 歲')[0]+' 歲':'',hasR(p)?'Risser '+p.risser:''].filter(Boolean).join(' · ')}
+const cvs=cs=>cs&&cs.length?cs.map(c=>esc(c.name)+' <b>'+(+c.deg).toFixed(1)+'°</b>').join('　'):'未量測 Cobb 角';
+function renderHome(){
+ $('hv-list').hidden=hv!=='list';$('hv-pt').hidden=hv!=='pt';
+ if(hv==='list'){
+  const q=$('hq').value.trim().toLowerCase(),ps=PTS.filter(p=>!q||(p.name||'').toLowerCase().includes(q)).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('plist').innerHTML=ps.length?ps.map(p=>{const rs=recsOf(p.id),l=rs[0],mx=l&&l.curves&&l.curves.length?Math.max(...l.curves.map(c=>+c.deg)):null;
+   return`<button class="pc" data-p="${esc(p.id)}"><span class="av ${p.sex==='F'?'f':p.sex==='M'?'m':''}">${esc((p.name||'?').slice(0,1))}</span><span class="pm"><b>${esc(p.name||'未命名')}</b><small>${esc(ptMeta(p))||'&nbsp;'}</small><small>${rs.length?rs.length+' 筆紀錄 · 最近 '+(l.xd?fmtD(l.xd):'未填日期'):'尚無 X 光紀錄'}</small></span>${mx!=null?`<span class="pd">${mx.toFixed(1)}°</span>`:''}</button>`}).join('')
+   :`<div class="hempty">${PTS.length?'找不到符合的個案':'還沒有個案<br><small>按「新增個案」建立第一位；只想量一下，按右上角「快速量測」</small>'}</div>`;
+ }else{
+  const p=PTS.find(x=>x.id===hp);if(!p){hv='list';renderHome();return}
+  const rs=recsOf(p.id);rsel=rsel.filter(id=>rs.some(r=>r.id===id));if(!rs.length)rdel=false;
+  $('pinfo').innerHTML=`<b class="pn">${esc(p.name)}</b><div class="kv">${[['性別',SEX[p.sex]||'—'],['生日',p.bday?fmtD(p.bday)+(ageStr(p.bday)?'（'+ageStr(p.bday)+'）':''):'—'],['初診日期',p.first?fmtD(p.first):'—'],['Risser 分級',hasR(p)?String(p.risser):'未評估']].map(([k,v])=>`<span>${k}</span><b>${esc(v)}</b>`).join('')}</div>`;
+  $('rlist').innerHTML=rs.length?rs.map(r=>{const on=rsel.includes(r.id),ag=r.xd&&p.bday?ageStr(p.bday,r.xd):'';return`<div class="rc${on&&!rdel?' on':''}"><button class="ro" data-r="${esc(r.id)}">${r.thumb?`<img src="${esc(r.thumb)}" alt="">`:'<span class="ph"></span>'}<span class="pm"><b>${r.xd?fmtD(r.xd):'未填日期'}</b><small>${ag?'拍攝時 '+ag:'&nbsp;'}</small><small class="cv">${cvs(r.curves)}</small></span></button>${rdel?`<button class="rx" data-x="${esc(r.id)}">刪除</button>`:rs.length>1?`<button class="rk" data-k="${esc(r.id)}" aria-pressed="${on}" aria-label="選取來比較">${on?'✓':''}</button>`:''}</div>`}).join('')
+   :'<div class="hempty">還沒有 X 光紀錄<br><small>按上方「新增 X 光」開始量測</small></div>';
+  $('rcmp').disabled=rsel.length!==2;$('rcmp').textContent=rsel.length===2?'比較選取的兩次':`點右邊方框，選兩次紀錄來比較（${rsel.length}/2）`;
+  $('cmpbar').hidden=rs.length<2||rdel;$('rdel').hidden=!rs.length;$('rdel').textContent=rdel?'完成':'刪除紀錄';$('rdel').classList.toggle('on',rdel);
+ }
+}
+function showHome(on){$('home').hidden=!on;if(on)loadAll().then(renderHome)}
+$('hver').textContent=$('ver').textContent;
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){hp=b.dataset.p;hv='pt';rsel=[];rdel=false;renderHome();$('hbody').scrollTop=0}});
+$('hq').addEventListener('input',renderHome);
+$('hback').onclick=()=>{hv='list';renderHome()};
+$('rdel').onclick=()=>{rdel=!rdel;renderHome()};
+$('rlist').addEventListener('click',async e=>{
+ const k=e.target.closest('[data-k]');if(k){const id=k.dataset.k,i=rsel.indexOf(id);if(i>=0)rsel.splice(i,1);else{rsel.push(id);if(rsel.length>2)rsel.shift()}renderHome();return}
+ const x=e.target.closest('[data-x]');if(x){const r=RECS.find(r=>r.id===x.dataset.x);if(!r)return;
+  if(await ask('刪除這筆 X 光紀錄？',`${r.xd?fmtD(r.xd):'未填日期'} 的影像和所有標記會一起刪除，無法復原。`,[['刪除','del',1],['取消']])!=='del')return;
+  try{await dbRun(['recs','imgs'],'readwrite',t=>{t.objectStore('recs').delete(r.id);t.objectStore('imgs').delete(r.id)})}catch(_){toast('刪除失敗')}
+  await loadAll();renderHome();return}
+ const o=e.target.closest('[data-r]');if(o){const p=PTS.find(x=>x.id===hp),r=RECS.find(r=>r.id===o.dataset.r);if(p&&r)openCase(p,[r])}
+});
+$('rcmp').onclick=()=>{const p=PTS.find(x=>x.id===hp),rs=rsel.map(id=>RECS.find(r=>r.id===id)).filter(Boolean);if(p&&rs.length===2)openCase(p,rs.sort((a,b)=>(a.xd||'').localeCompare(b.xd||'')),true)};
+$('radd').onclick=()=>{caseNew=PTS.find(x=>x.id===hp)||null;upTarget=null;openFile()};
+function ask(title,msg,btns){return new Promise(res=>{$('cfmt').textContent=title;$('cfmm').textContent=msg||'';$('cfmm').hidden=!msg;
+ $('cfmb').innerHTML=btns.map(([t,k,d],i)=>`<button type="button" data-i="${i}" class="${d===1?'dng':d===2?'pri':''}">${esc(t)}</button>`).join('');$('cfm').hidden=false;
+ $('cfmb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('cfm').hidden=true;res((btns[+b.dataset.i]||[])[1]||null)}})}
+/* patient form */
+let pfSex='',pfId=null;
+function segUI(){$('pfs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===pfSex))}
+function openPf(p){pfId=p?p.id:null;$('pft').textContent=p?'編輯個案資料':'新增個案';$('pfn').value=p?p.name:'';pfSex=p?p.sex||'':'';$('pfb').value=p?p.bday||'':'';$('pfd').value=p?p.first||'':today();$('pfr').value=p&&hasR(p)?String(p.risser):'';$('pfx').hidden=!p;segUI();$('pf').hidden=false;if(!p)setTimeout(()=>$('pfn').focus(),60)}
+$('pfs').onclick=e=>{const b=e.target.closest('button');if(b){pfSex=pfSex===b.dataset.v?'':b.dataset.v;segUI()}};
+$('pfq').onclick=()=>$('pf').hidden=true;
+$('hadd').onclick=()=>openPf(null);$('pedit').onclick=()=>openPf(PTS.find(x=>x.id===hp));
+$('pff').addEventListener('submit',async e=>{e.preventDefault();const name=$('pfn').value.trim();if(!name){$('pfn').focus();$('pfn').placeholder='請輸入姓名';return}
+ const old=pfId&&PTS.find(x=>x.id===pfId),now=Date.now(),p={...(old||{id:nid(),created:now}),name,sex:pfSex,bday:$('pfb').value,first:$('pfd').value,risser:$('pfr').value,updated:now};
+ try{await dbRun(['pts'],'readwrite',t=>t.objectStore('pts').put(p));persist()}catch(_){toast('存檔失敗：這個環境無法儲存資料');return}
+ $('pf').hidden=true;await loadAll();hp=p.id;hv='pt';if(!old){rsel=[];rdel=false}renderHome();toast(old?'已更新個案資料':'已新增個案')});
+$('pfx').onclick=async()=>{const p=PTS.find(x=>x.id===pfId);if(!p)return;const rs=recsOf(p.id);
+ if(await ask(`刪除「${p.name}」？`,`這位個案的資料${rs.length?'和 '+rs.length+' 筆 X 光紀錄':''}會全部刪除，無法復原。建議先匯出備份。`,[['刪除','del',1],['取消']])!=='del')return;
+ try{await dbRun(['pts','recs','imgs'],'readwrite',t=>{t.objectStore('pts').delete(p.id);for(const r of rs){t.objectStore('recs').delete(r.id);t.objectStore('imgs').delete(r.id)}})}catch(_){toast('刪除失敗');return}
+ $('pf').hidden=true;await loadAll();hv='list';renderHome();toast('已刪除')};
+/* workspace */
+const blobCanvas=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u});
+function resetWork(){if(prev)prevEnd();cur=0;slots=[null,null];put(blankSlot());locked=false;drag=null;pinch=null;loupe=null;slotSig='';for(const id of['pname','bday','xdate','memo'])$(id).value='';syncAdj();$('calLen').value=S.calLen}
+async function loadRec(r){
+ const im=await dbGet('imgs',r.id);if(!im||!im.blob)throw new Error('noimg');const c=await blobCanvas(im.blob);
+ const s=Object.assign(blankSlot().S,JSON.parse(r.S||'{}'));for(const k of['lines','labels'])if(!Array.isArray(s[k]))s[k]=[];if(!s.adj)s.adj={b:0,c:0,e:0,inv:false};
+ S=s;hist=[];fut=[];sel=null;pending=null;xd=r.xd||'';setSource(c,false);rec={id:r.id,src:c,sig:sigOf(S,xd),created:r.created};
+ syncAdj();$('xdate').value=xd;$('calLen').value=S.calLen;$('lw').value=S.lw;$('olw').textContent=S.lw;$('pw').value=S.pw;$('opw').textContent=S.pw;$('showD').checked=S.showD!==false;$('memo').value=S.memo||'';
+}
+async function openCase(p,rs,cmp){
+ resetWork();pt=p;let ok=true;
+ for(let i=0;i<rs.length;i++){if(i)switchSlot(1);try{await loadRec(rs[i])}catch(e){ok=false}}
+ $('pname').value=p.name||'';$('bday').value=p.bday||'';
+ showHome(false);setTab(cmp?'cmp':'cobb');if(!ok)hint('有紀錄的影像讀取失敗');
+}
+function dirtyList(){return[0,1].filter(i=>{const s=slotGet(i);return s&&s.src&&!s.demo&&(!s.rec||s.rec.src!==s.src||s.rec.sig!==sigOf(s.S,s.xd))})}
+function bindUI(){$('apn').textContent=pt?pt.name:'脊椎側彎X光繪圖';const sm=$('apn').parentNode.querySelector('small');if(sm)sm.hidden=!!pt;$('svb').hidden=!pt;$('svb').classList.toggle('dirty',!!(pt&&dirtyList().length))}
+function thumbSmall(c){const h=160,w=Math.max(40,Math.round(c.width/c.height*h)),t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(c,0,0,w,h);return t.toDataURL('image/jpeg',.7)}
+let saving=false;
+async function saveCase(){
+ if(!pt||saving)return false;if(pending!==null){S.lines.splice(pending,1);hist.pop();pending=null}
+ const ids=dirtyList();if(!ids.length){hint('已是最新存檔');return true}
+ saving=true;$('svb').disabled=true;
+ try{
+  const now=Date.now(),jobs=ids.map(i=>{const s=slotGet(i);return{s,S:JSON.stringify(s.S),xd:s.xd||'',curves:withSlot(i,()=>pairs().map((p,j)=>({name:labelName(j),deg:+p.deg.toFixed(2)}))),thumb:thumbSmall(s.proc),newImg:!s.rec||s.rec.src!==s.src,id:s.rec?s.rec.id:nid(),created:s.rec?s.rec.created:now}});
+  for(const j of jobs)if(j.newImg){j.blob=await new Promise(r=>j.s.src.toBlob(r,'image/jpeg',.92));if(!j.blob)throw new Error('blob')}
+  const np={...pt,updated:now};
+  await dbRun(['recs','imgs','pts'],'readwrite',t=>{for(const j of jobs){t.objectStore('recs').put({id:j.id,pid:pt.id,xd:j.xd,S:j.S,curves:j.curves,thumb:j.thumb,created:j.created,updated:now});if(j.blob)t.objectStore('imgs').put({id:j.id,blob:j.blob})}t.objectStore('pts').put(np)});
+  pt=np;
+  for(const j of jobs){const r={id:j.id,src:j.s.src,sig:sigOf(JSON.parse(j.S),j.xd),created:j.created};if(src===j.s.src)rec=r;else{const k=slots.findIndex(o=>o&&o.src===j.s.src);if(k>=0)slots[k].rec=r}}
+  persist();hint(jobs.length>1?'兩張都已存檔':'已存檔');return true;
+ }catch(e){hint('存檔失敗，請再試一次');return false}
+ finally{saving=false;$('svb').disabled=false;bindUI()}
+}
+$('svb').onclick=()=>saveCase();
+$('hb').onclick=async()=>{
+ if(geo){hint('請先套用或取消裁切');return}
+ if(pt&&dirtyList().length){const a=await ask('還沒存檔','這次的修改還沒存到「'+pt.name+'」的紀錄。',[['存檔後返回','save',2],['不存檔，直接返回','drop'],['取消']]);if(!a)return;if(a==='save'&&!await saveCase())return}
+ else if(!pt&&[0,1].some(i=>{const s=slotGet(i);return s&&s.src&&!s.demo})){if(await ask('離開快速量測？','快速量測不會保存，離開後這次的標記會消失。',[['離開','go',1],['取消']])!=='go')return}
+ if(pt){hv='pt';hp=pt.id}else hv='list';pt=null;resetWork();ui();showHome(true);
+};
+$('hquick').onclick=()=>{pt=null;resetWork();const dm=makeDemo();S.lines=dm.lines;S.labels=dm.labels;S.next=null;setSource(dm.c,true);showHome(false);setTab('cobb')};
+/* backup */
+const b64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
+$('bkx').onclick=async()=>{
+ try{await loadAll();if(!PTS.length){toast('還沒有個案可以備份');return}
+  const imgs=await dbAll('imgs'),out={app:'jinhao-scoliosis',ver:1,at:new Date().toISOString(),pts:PTS,recs:RECS,imgs:[]};
+  for(const m of imgs)if(m.blob)out.imgs.push({id:m.id,data:await b64(m.blob)});
+  const fn='側彎個案備份_'+today().replace(/-/g,'')+'.json',blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+  if(dl){try{await dl.save({filename:fn,data:blob});toast('已匯出備份')}catch(_){toast('已取消匯出')}return}
+  const file=new File([blob],fn,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(_){}return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('已匯出備份');
+ }catch(e){toast('匯出失敗')}
+};
+const ds=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+const cleanP=p=>({id:String(p.id),name:String(p.name||'').slice(0,30),sex:p.sex==='M'||p.sex==='F'?p.sex:'',bday:ds(p.bday),first:ds(p.first),risser:/^[0-5]$/.test(String(p.risser))?String(p.risser):'',created:+p.created||Date.now(),updated:+p.updated||Date.now()});
+const cleanR=r=>({id:String(r.id),pid:String(r.pid),xd:ds(r.xd),S:typeof r.S==='string'?r.S:'{}',curves:Array.isArray(r.curves)?r.curves.map(c=>({name:String(c&&c.name||''),deg:+(c&&c.deg)||0})):[],thumb:typeof r.thumb==='string'&&r.thumb.startsWith('data:image/')?r.thumb:'',created:+r.created||Date.now(),updated:+r.updated||Date.now()});
+$('bki').onclick=()=>$('bkf').click();
+$('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!d||d.app!=='jinhao-scoliosis'||!Array.isArray(d.pts))throw 0;
+  await loadAll();const P=new Map(PTS.map(p=>[p.id,p])),R=new Map(RECS.map(r=>[r.id,r]));
+  const ps=d.pts.filter(p=>p&&p.id).map(cleanP).filter(p=>!P.has(p.id)||p.updated>(P.get(p.id).updated||0));
+  const pid=new Set([...P.keys(),...ps.map(p=>p.id)]);
+  const rs=(d.recs||[]).filter(r=>r&&r.id&&r.pid).map(cleanR).filter(r=>pid.has(r.pid)&&(!R.has(r.id)||r.updated>(R.get(r.id).updated||0)));
+  const need=new Set(rs.map(r=>r.id)),ims=[];
+  for(const m of d.imgs||[])if(m&&need.has(m.id)&&typeof m.data==='string'&&/^data:image\/(jpeg|png);base64,/.test(m.data))ims.push({id:String(m.id),blob:await (await fetch(m.data)).blob()});
+  const ok=new Set(ims.map(m=>m.id)),rs2=rs.filter(r=>ok.has(r.id)||R.has(r.id));
+  await dbRun(['pts','recs','imgs'],'readwrite',t=>{ps.forEach(p=>t.objectStore('pts').put(p));rs2.forEach(r=>t.objectStore('recs').put(r));ims.forEach(m=>t.objectStore('imgs').put(m))});
+  persist();await loadAll();hv='list';renderHome();toast(ps.length||rs2.length?`已匯入 ${ps.length} 位個案、${rs2.length} 筆紀錄`:'備份裡的資料都已經在這台裝置上');
+ }catch(_){toast('這不是有效的備份檔')}
+};
+
 /* ---------- start ---------- */
 new ResizeObserver(resize).observe(stage);
 const dm=makeDemo();S.lines=dm.lines;S.labels=dm.labels;S.next=null;
-setSource(dm.c,true);syncAdj();ui();
+setSource(dm.c,true);syncAdj();ui();showHome(true);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
