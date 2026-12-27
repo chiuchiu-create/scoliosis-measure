@@ -377,7 +377,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.27-58 測試版</p>
+   <p class="note" id="ver">版本 2026.12.27-59 測試版</p>
   </div>
  </aside>
 </main>
@@ -1230,7 +1230,7 @@ $('rdel').onclick=()=>{rdel=!rdel;renderHome()};
 $('rlist').addEventListener('click',async e=>{
  const k=e.target.closest('[data-k]');if(k){const id=k.dataset.k,i=rsel.indexOf(id);if(i>=0)rsel.splice(i,1);else{rsel.push(id);if(rsel.length>2)rsel.shift()}renderHome();return}
  const x=e.target.closest('[data-x]');if(x){const r=RECS.find(r=>r.id===x.dataset.x);if(!r)return;
-  if(await ask('刪除這筆 X 光紀錄？',`${r.xd?fmtD(r.xd):'未填日期'} 的影像和所有標記會一起刪除，無法復原。`,[['刪除','del',1],['取消']])!=='del')return;
+  if(await ask('刪除後就找不回來，確定要刪除嗎？',`將刪除 ${r.xd?fmtD(r.xd):'未填日期'} 這筆 X 光的影像和所有標記。`,[['刪除','del',1],['取消']])!=='del')return;
   try{await dbRun(['recs','imgs'],'readwrite',t=>{t.objectStore('recs').delete(r.id);t.objectStore('imgs').delete(r.id)})}catch(_){toast('刪除失敗')}
   await loadAll();renderHome();return}
  const o=e.target.closest('[data-r]');if(o){const p=PTS.find(x=>x.id===hp),r=RECS.find(r=>r.id===o.dataset.r);if(p&&r)openCase(p,[r])}
@@ -1252,7 +1252,7 @@ $('pff').addEventListener('submit',async e=>{e.preventDefault();const name=$('pf
  try{await dbRun(['pts'],'readwrite',t=>t.objectStore('pts').put(p));persist()}catch(_){toast('存檔失敗：這個環境無法儲存資料');return}
  $('pf').hidden=true;await loadAll();hp=p.id;hv='pt';if(!old){rsel=[];rdel=false}renderHome();toast(old?'已更新個案資料':'已新增個案')});
 $('pfx').onclick=async()=>{const p=PTS.find(x=>x.id===pfId);if(!p)return;const rs=recsOf(p.id);
- if(await ask(`刪除「${p.name}」？`,`這位個案的資料${rs.length?'和 '+rs.length+' 筆 X 光紀錄':''}會全部刪除，無法復原。建議先匯出備份。`,[['刪除','del',1],['取消']])!=='del')return;
+ if(await ask('刪除後就找不回來，確定要刪除嗎？',`將刪除「${p.name}」的個案資料${rs.length?'和 '+rs.length+' 筆 X 光紀錄':''}。建議先匯出備份。`,[['刪除','del',1],['取消']])!=='del')return;
  try{await dbRun(['pts','recs','imgs'],'readwrite',t=>{t.objectStore('pts').delete(p.id);for(const r of rs){t.objectStore('recs').delete(r.id);t.objectStore('imgs').delete(r.id)}})}catch(_){toast('刪除失敗');return}
  $('pf').hidden=true;await loadAll();hv='list';renderHome();toast('已刪除')};
 /* workspace */
