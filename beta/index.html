@@ -256,6 +256,7 @@ body.bound .app>header h1,body.bound .app>header>svg.i{display:none!important}
 .tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 #plist .pc{gap:8px;padding-left:4px}#plist .hd{display:flex;align-items:center;justify-content:center;align-self:stretch;flex:0 0 40px;min-height:0}
 #plist .pc.sf{background:#4a2a33;border-color:#5e3440}#plist .pc.sm{background:#1f3a44;border-color:#2a4c58}#plist .pc.sf .tg,#plist .pc.sm .tg{background:rgba(0,0,0,.28)}
+#pfto{display:flex;flex-direction:column;gap:6px}#pfto .po{display:flex;align-items:center;gap:6px;background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:42px;padding-right:12px}#pfto .po .hd{display:flex;align-items:center;justify-content:center;align-self:stretch;flex:0 0 40px;min-height:0}#pfto .po span.n{flex:1;color:var(--c1)}#pfto.sorting .po{transition:transform .18s ease}#pfto .po.lift{position:relative;z-index:3;transition:none!important;box-shadow:0 8px 20px rgba(0,0,0,.5)}#pfto .po.lift .hd{color:var(--c3)}
 #plist .pr{display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:1px}#plist .pr small{font-size:12px;color:var(--mute)}
 #plist.sorting .pc{transition:transform .18s ease}#plist .pc.lift{position:relative;z-index:3;transition:none!important;box-shadow:0 10px 24px rgba(0,0,0,.55);outline:1px solid var(--line)}#plist .pc.lift .hd{color:var(--c3)}
 #plist .pc{min-height:58px;padding:8px 12px}#plist .av{width:40px;height:40px;font-size:17px}
@@ -337,7 +338,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <div class="fl"><label>性別</label><div class="row seg" id="pfs"><button type="button" data-v="M">男</button><button type="button" data-v="F">女</button></div></div>
  <div class="fl"><label for="pfb">生日</label><input type="date" id="pfb"></div>
  <div class="fl"><label for="pfd">初診日期</label><input type="date" id="pfd"></div>
- <div class="fl"><label>標籤（可多選）</label><div id="pftg"></div><div class="tgr"><input type="text" id="pftn" maxlength="12" placeholder="新增標籤，例如：背架" autocomplete="off" enterkeyhint="done"><button type="button" id="pfta">加入</button></div></div>
+ <div class="fl"><label>標籤（可多選）</label><div id="pftg"></div><div class="tgr"><input type="text" id="pftn" maxlength="12" placeholder="新增標籤，例如：背架" autocomplete="off" enterkeyhint="done"><button type="button" id="pfta">加入</button></div><div id="pftw" hidden><small class="note" style="display:block;margin:8px 0 4px">這位個案的標籤順序（壓住 ≡ 上下拖曳，小卡上照這個順序顯示）</small><div id="pfto"></div></div></div>
  <div class="row"><button type="button" id="pfq">取消</button><button class="pri" type="submit">儲存</button></div>
  <button type="button" id="pfx" class="dng">刪除這位個案</button>
 </form></div>
@@ -476,7 +477,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-97 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-98 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1464,14 +1465,22 @@ function ask(title,msg,btns,row){return new Promise(res=>{$('cfmb').style.flexDi
  $('cfmb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('cfm').hidden=true;res((btns[+b.dataset.i]||[])[1]||null)}})}
 /* patient form */
 let pfSex='',pfId=null,pfTags=[];
-function pftgUI(){const ts=[...new Set([...allTags(),...pfTags])];$('pftg').innerHTML=ts.length?ts.map(t=>`<button type="button" data-t="${esc(t)}" class="${pfTags.includes(t)?'on':''}" aria-pressed="${pfTags.includes(t)}">${esc(t)}</button>`).join(''):'<span class="note">還沒有標籤，在下面輸入名稱後按「加入」</span>'}
+function pftoUI(){$('pftw').hidden=pfTags.length<2;$('pfto').innerHTML=pfTags.map(t=>`<div class="po" data-t="${esc(t)}"><span class="hd" aria-label="壓住拖曳調整順序"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="n">${esc(t)}</span></div>`).join('')}
+function pftgUI(){pftoUI();const ts=[...new Set([...allTags(),...pfTags])];$('pftg').innerHTML=ts.length?ts.map(t=>`<button type="button" data-t="${esc(t)}" class="${pfTags.includes(t)?'on':''}" aria-pressed="${pfTags.includes(t)}">${esc(t)}</button>`).join(''):'<span class="note">還沒有標籤，在下面輸入名稱後按「加入」</span>'}
 function pfAddTag(){const v=$('pftn').value.trim().slice(0,12);$('pftn').value='';if(v&&!pfTags.includes(v)&&pfTags.length<20)pfTags.push(v);pftgUI()}
 function segUI(){$('pfs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===pfSex))}
 function openPf(p){pfId=p?p.id:null;$('pft').textContent=p?'編輯個案資料':'新增個案';$('pfn').value=p?p.name:'';pfSex=p?p.sex||'':'';$('pfb').value=p?p.bday||'':'';$('pfd').value=p?p.first||'':today();$('pfx').hidden=!p;pfTags=p?[...(p.tags||[])]:htag&&htag!==NOTAG?[htag]:[];$('pftn').value='';pftgUI();segUI();$('pf').hidden=false;if(!p)setTimeout(()=>$('pfn').focus(),60)}
 $('pfs').onclick=e=>{const b=e.target.closest('button');if(b){pfSex=pfSex===b.dataset.v?'':b.dataset.v;segUI()}};
 $('pfq').onclick=()=>$('pf').hidden=true;
 $('pftg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,i=pfTags.indexOf(t);if(i>=0)pfTags.splice(i,1);else pfTags.push(t);pftgUI()};
-$('pfta').onclick=pfAddTag;$('pftn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pfAddTag()}});
+$('pfta').onclick=pfAddTag;
+let poD=null;
+$('pfto').addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();const row=h.closest('.po'),rows=[...$('pfto').querySelectorAll('.po')];if(rows.length<2)return;h.setPointerCapture(e.pointerId);const rs=rows.map(r=>r.getBoundingClientRect()),i=rows.indexOf(row);
+ poD={id:e.pointerId,row,rows,i,to:i,y0:e.clientY,step:rs[1].top-rs[0].top};$('pfto').classList.add('sorting');row.classList.add('lift');row.style.transform='scale(1.03)';if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}});
+$('pfto').addEventListener('pointermove',e=>{if(!poD||e.pointerId!==poD.id)return;const{row,rows,i,step}=poD,n=rows.length,dy=Math.max(-i*step-step*.4,Math.min((n-1-i)*step+step*.4,e.clientY-poD.y0)),to=Math.max(0,Math.min(n-1,i+Math.round(dy/step)));
+ poD.to=to;row.style.transform=`translateY(${dy}px) scale(1.03)`;rows.forEach((r,k)=>{if(r===row)return;let o=0;if(to>i&&k>i&&k<=to)o=-step;else if(to<i&&k<i&&k>=to)o=step;r.style.transform=o?`translateY(${o}px)`:''})});
+function poEnd(e){if(!poD||e.pointerId!==poD.id)return;const{rows,i,to}=poD;poD=null;$('pfto').classList.remove('sorting');const ts=rows.map(r=>r.dataset.t);if(to!==i){const[m]=ts.splice(i,1);ts.splice(to,0,m);pfTags=ts}pftoUI()}
+$('pfto').addEventListener('pointerup',poEnd);$('pfto').addEventListener('pointercancel',poEnd);$('pftn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pfAddTag()}});
 $('hadd').onclick=()=>openPf(null);$('pedit').onclick=()=>openPf(PTS.find(x=>x.id===hp));
 $('pff').addEventListener('submit',async e=>{e.preventDefault();if($('pftn').value.trim())pfAddTag();const name=$('pfn').value.trim();if(!name){$('pfn').focus();$('pfn').placeholder='請輸入姓名';return}
  const old=pfId&&PTS.find(x=>x.id===pfId),now=Date.now(),p={...(old||{id:nid(),created:now}),name,sex:pfSex,bday:$('pfb').value,first:$('pfd').value,tags:[...pfTags],updated:now};
