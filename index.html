@@ -319,7 +319,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <p class="note">輸出圖會印上姓名、職稱和所選場域的機構名稱，logo 放在圖的右下角。資料只存在這台裝置，「匯出備份」時會一起帶走。</p>
  <div class="row"><button type="button" id="ufq" style="flex:1">取消</button><button class="pri" type="button" id="ufok" style="flex:1">儲存</button></div>
 </div></div>
-<div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
+<div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。按 ↑ ↓ 調整順序，列表上方的標籤會照這個順序排。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
 <div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><label class="sw">去除背景色<input type="checkbox" id="lgk"></label><div class="sl" id="lgtr" hidden><label for="lgt">去背程度</label><input type="range" id="lgt" min="4" max="140" step="1" value="40"><output id="olgt">40</output></div><p class="note" id="lgn">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
 <input id="lgf" type="file" accept="image/*">
 <div class="app">
@@ -442,7 +442,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-67</p>
+   <p class="note nci" id="ver">版本 2026.12.28-68</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1314,7 +1314,9 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const sigOf=(s,x)=>JSON.stringify([{...s,next:0,down:0},x||'']);
 let PTS=[],RECS=[],hv='list',hp=null,rsel=[],rdel=false,toastT=0,persisted=false,htag='';
 const NOTAG='__none__';
-function allTags(){const m=new Map();for(const p of PTS)for(const t of p.tags||[])m.set(t,(m.get(t)||0)+1);return[...m.keys()].sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
+let TAGORD=[];try{const v=JSON.parse(localStorage.getItem('jh_tagord')||'[]');if(Array.isArray(v))TAGORD=v.map(String)}catch(_){}
+function tagOrdSave(){try{localStorage.setItem('jh_tagord',JSON.stringify(TAGORD))}catch(_){}}
+function allTags(){const m=new Map();for(const p of PTS)for(const t of p.tags||[])m.set(t,(m.get(t)||0)+1);const ix=t=>{const i=TAGORD.indexOf(t);return i<0?1e9:i};return[...m.keys()].sort((a,b)=>ix(a)-ix(b)||a.localeCompare(b,'zh-Hant'))}
 const tagsH=ts=>ts&&ts.length?`<span class="tgs">${ts.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</span>`:'';
 function toast(t){if($('home').hidden){hint(t);return}const n=$('htoast');n.textContent=t;n.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>n.hidden=true,2600)}
 function persist(){if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist().catch(()=>{})}}
@@ -1350,10 +1352,11 @@ $('hq').addEventListener('input',renderHome);
 $('htags').addEventListener('click',e=>{const m=e.target.closest('[data-hm]');if(m){tgRender();$('tgm').hidden=false;return}const b=e.target.closest('[data-h]');if(b){htag=b.dataset.h;renderHome()}});
 async function retag(fn){const now=Date.now(),ch=[];for(const p of PTS){const o=p.tags||[],n=[...new Set(o.map(fn).filter(Boolean))];if(JSON.stringify(n)!==JSON.stringify(o))ch.push({...p,tags:n,updated:now})}
  if(ch.length){try{await dbRun(['pts'],'readwrite',t=>ch.forEach(p=>t.objectStore('pts').put(p)))}catch(_){toast('更新失敗')}}await loadAll();return ch.length}
-function tgRender(){const ts=allTags();$('tgl').innerHTML=ts.length?ts.map(t=>`<div class="tgr"><input type="text" maxlength="12" value="${esc(t)}" data-o="${esc(t)}" aria-label="標籤名稱"><button type="button" class="dng" data-td="${esc(t)}">刪除</button></div>`).join(''):'<p class="empty">目前沒有標籤</p>'}
+function tgRender(){const ts=allTags();$('tgl').innerHTML=ts.length?ts.map((t,i)=>`<div class="tgr"><input type="text" maxlength="12" value="${esc(t)}" data-o="${esc(t)}" aria-label="標籤名稱"><button type="button" data-tu="${esc(t)}" aria-label="往前移" style="width:40px;padding:0"${i?'':' disabled'}>↑</button><button type="button" data-tn="${esc(t)}" aria-label="往後移" style="width:40px;padding:0"${i<ts.length-1?'':' disabled'}>↓</button><button type="button" class="dng" data-td="${esc(t)}">刪除</button></div>`).join(''):'<p class="empty">目前沒有標籤</p>'}
 $('tgl').addEventListener('change',async e=>{const i=e.target.closest('input[data-o]');if(!i)return;const o=i.dataset.o,n=i.value.trim().slice(0,12);if(!n||n===o){i.value=o;return}
- await retag(t=>t===o?n:t);if(htag===o)htag=n;tgRender();renderHome();toast('已改名為「'+n+'」')});
-$('tgl').addEventListener('click',async e=>{const b=e.target.closest('[data-td]');if(!b)return;const o=b.dataset.td,c=PTS.filter(p=>(p.tags||[]).includes(o)).length;
+ await retag(t=>t===o?n:t);{const k=TAGORD.indexOf(o);if(k>=0){TAGORD[k]=n;tagOrdSave()}}if(htag===o)htag=n;tgRender();renderHome();toast('已改名為「'+n+'」')});
+$('tgl').addEventListener('click',async e=>{const mv=e.target.closest('[data-tu],[data-tn]');if(mv){const ts=allTags(),t=mv.dataset.tu??mv.dataset.tn,i=ts.indexOf(t),j=mv.dataset.tu!=null?i-1:i+1;if(i<0||j<0||j>=ts.length)return;[ts[i],ts[j]]=[ts[j],ts[i]];TAGORD=ts;tagOrdSave();tgRender();renderHome();const nb=$('tgl').querySelector(`[data-${mv.dataset.tu!=null?'tu':'tn'}="${CSS.escape(t)}"]`);if(nb&&!nb.disabled)nb.focus();return}
+ const b=e.target.closest('[data-td]');if(!b)return;const o=b.dataset.td,c=PTS.filter(p=>(p.tags||[]).includes(o)).length;
  if(await ask('刪除標籤「'+o+'」？',`${c} 位個案會拿掉這個標籤，個案資料不會被刪除。`,[['刪除標籤','del',1],['取消']])!=='del')return;
  await retag(t=>t===o?null:t);if(htag===o)htag='';tgRender();renderHome();toast('已刪除標籤')});
 $('tgq').onclick=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();setTimeout(()=>{$('tgm').hidden=true},50)};
@@ -1522,7 +1525,7 @@ profLoad();
 const b64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
 $('bkx').onclick=async()=>{
  try{await loadAll();if(!PTS.length){toast('還沒有個案可以備份');return}
-  const imgs=await dbAll('imgs'),out={app:'jinhao-scoliosis',ver:1,at:new Date().toISOString(),prof:PROF,pts:PTS,recs:RECS,imgs:[]};
+  const imgs=await dbAll('imgs'),out={app:'jinhao-scoliosis',ver:1,at:new Date().toISOString(),prof:PROF,tagord:TAGORD,pts:PTS,recs:RECS,imgs:[]};
   for(const m of imgs)if(m.blob)out.imgs.push({id:m.id,data:await b64(m.blob)});
   const fn='側彎個案備份_'+today().replace(/-/g,'')+'.json',blob=new Blob([JSON.stringify(out)],{type:'application/json'});
   if(dl){try{await dl.save({filename:fn,data:blob});toast('已匯出備份')}catch(_){toast('已取消匯出')}return}
@@ -1545,6 +1548,7 @@ $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   for(const m of d.imgs||[])if(m&&need.has(m.id)&&typeof m.data==='string'&&/^data:image\/(jpeg|png);base64,/.test(m.data))ims.push({id:String(m.id),blob:await (await fetch(m.data)).blob()});
   const ok=new Set(ims.map(m=>m.id)),rs2=rs.filter(r=>ok.has(r.id)||R.has(r.id));
   await dbRun(['pts','recs','imgs'],'readwrite',t=>{ps.forEach(p=>t.objectStore('pts').put(p));rs2.forEach(r=>t.objectStore('recs').put(r));ims.forEach(m=>t.objectStore('imgs').put(m))});
+  if(Array.isArray(d.tagord)&&!TAGORD.length){TAGORD=d.tagord.map(String).slice(0,200);tagOrdSave()}
   let pf=false;if(d.prof&&!PROF.name&&!PROF.sites.length){const np=cleanProf(d.prof);if(np.name||np.sites.length){PROF=np;if(profSave()){profApply();pf=true}}}
   persist();await loadAll();hv='list';renderHome();toast(pf&&!ps.length&&!rs2.length?'已匯入使用者基本資料':ps.length||rs2.length?`已匯入 ${ps.length} 位個案、${rs2.length} 筆紀錄`:'備份裡的資料都已經在這台裝置上');
  }catch(_){toast('這不是有效的備份檔')}
