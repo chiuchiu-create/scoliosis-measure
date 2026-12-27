@@ -345,7 +345,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <div class="row"><button type="button" id="ufq" style="flex:1">取消</button><button class="pri" type="button" id="ufok" style="flex:1">儲存</button></div>
 </div></div>
 <div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。壓住左邊 ≡ 上下拖曳調整順序，列表上方的標籤會照這個順序排。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
-<div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><label class="sw">去除背景色<input type="checkbox" id="lgk"></label><div class="sl" id="lgtr" hidden><label for="lgt">去背程度</label><input type="range" id="lgt" min="4" max="140" step="1" value="40"><output id="olgt">40</output></div><p class="note" id="lgn">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
+<div id="lgc" class="modal" hidden><div class="box"><b>裁剪 logo</b><div class="row seg" id="lga"><button type="button" data-a="1">方形</button><button type="button" data-a="1.5">橫式 3:2</button><button type="button" data-a="2.5">長條 5:2</button></div><canvas id="lgcv"></canvas><div class="row" id="lgct" style="margin:8px 0 2px"><button type="button" data-c="h" style="flex:1">水平置中</button><button type="button" data-c="v" style="flex:1">垂直置中</button></div><div class="sl"><label for="lgz">縮放</label><input type="range" id="lgz" min="0.3" max="4" step="0.01" value="1"><output id="olgz">100%</output></div><label class="sw">去除背景色<input type="checkbox" id="lgk"></label><div class="sl" id="lgtr" hidden><label for="lgt">去背程度</label><input type="range" id="lgt" min="4" max="140" step="1" value="40"><output id="olgt">40</output></div><p class="note" id="lgn">拖曳移動 logo，雙指或滑桿縮放。亮框裡面就是會印在圖上的範圍。</p><div class="row"><button type="button" id="lgq" style="flex:1">取消</button><button class="pri" type="button" id="lgok" style="flex:1">使用</button></div></div></div>
 <input id="lgf" type="file" accept="image/*">
 <div class="app">
 <header>
@@ -468,7 +468,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-83 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-84 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1541,10 +1541,11 @@ function lgAutoKey(){const c=LG.org,g=c.getContext('2d'),w=c.width,h=c.height,d=
  const st=Math.max(1,Math.floor((w+h)/400));for(let x=0;x<w;x+=st){add(x,0);add(x,h-1)}for(let y=0;y<h;y+=st){add(0,y);add(w-1,y)}
  let b=null;for(const e of m.values())if(!b||e[3]>b[3])b=e;return b?[b[0]/b[3],b[1]/b[3],b[2]/b[3]]:[255,255,255]}
 let lgKT=0;
-function lgKey(){if(!LG)return;if(!$('lgk').checked||!LG.key){LG.img=LG.org;lgDraw();return}
+function lgKey(){if(!LG)return;LG.bb=null;if(!$('lgk').checked||!LG.key){LG.img=LG.org;lgDraw();return}
  const c=document.createElement('canvas');c.width=LG.org.width;c.height=LG.org.height;const g=c.getContext('2d');g.drawImage(LG.org,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data,[kr,kg,kb]=LG.key,t=+$('lgt').value,t2=t*1.6;
  for(let i=0;i<d.length;i+=4){const dr=d[i]-kr,dg=d[i+1]-kg,db=d[i+2]-kb,q=Math.sqrt(dr*dr+dg*dg+db*db);if(q<t)d[i+3]=0;else if(q<t2)d[i+3]=Math.round(d[i+3]*(q-t)/(t2-t))}
- g.putImageData(im,0,0);LG.img=c;lgDraw()}
+ let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ LG.bb=x1>=0?[x0,y0,x1+1,y1+1]:null;g.putImageData(im,0,0);LG.img=c;lgDraw()}
 function lgKeyLater(){cancelAnimationFrame(lgKT);lgKT=requestAnimationFrame(lgKey)}
 $('lgk').addEventListener('change',()=>{if(!LG)return;const on=$('lgk').checked;$('lgtr').hidden=!on;if(on)LG.key=lgAutoKey();lgNote();lgKey()});
 $('lgt').addEventListener('input',e=>{$('olgt').textContent=e.target.value;lgKeyLater()});
@@ -1557,6 +1558,7 @@ function lgFit(reset){if(!LG)return;const cv=$('lgcv'),r=cv.getBoundingClientRec
 function lgDraw(){const g=$('lgcv').getContext('2d'),f=LG.f,s=LG.base*LG.z,w=LG.img.width*s,h=LG.img.height*s;g.setTransform(LG.dp,0,0,LG.dp,0,0);g.fillStyle='#2b2f36';g.fillRect(0,0,LG.W,LG.H);if($('lgk').checked){const q=10;for(let yy=0;yy<f.h;yy+=q)for(let xx=0;xx<f.w;xx+=q){g.fillStyle=((xx+yy)/q)%2?'#cfd3d8':'#fff';g.fillRect(f.x+xx,f.y+yy,Math.min(q,f.w-xx),Math.min(q,f.h-yy))}}else{g.fillStyle='#fff';g.fillRect(f.x,f.y,f.w,f.h)}
  g.imageSmoothingQuality='high';g.drawImage(LG.img,LG.cx-w/2,LG.cy-h/2,w,h);g.fillStyle='rgba(20,23,28,.72)';g.beginPath();g.rect(0,0,LG.W,LG.H);g.rect(f.x,f.y,f.w,f.h);g.fill('evenodd');
  g.strokeStyle='#ffc04d';g.lineWidth=2;g.strokeRect(f.x,f.y,f.w,f.h);$('olgz').textContent=Math.round(LG.z*100)+'%'}
+$('lgct').onclick=e=>{const b=e.target.closest('button');if(!b||!LG)return;const f=LG.f,s=LG.base*LG.z,I=LG.img,bb=LG.bb||[0,0,I.width,I.height];if(b.dataset.c==='h')LG.cx=f.x+f.w/2-((bb[0]+bb[2])/2-I.width/2)*s;else LG.cy=f.y+f.h/2-((bb[1]+bb[3])/2-I.height/2)*s;lgDraw()};
 $('lga').onclick=e=>{const b=e.target.closest('button');if(!b||!LG)return;LG.a=+b.dataset.a;lgSeg();lgFit(true)};
 $('lgz').addEventListener('input',e=>{if(!LG)return;LG.z=+e.target.value;lgDraw()});
 const lgP=new Map();let lgG=null;
