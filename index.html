@@ -155,6 +155,8 @@ nav button.on{background:var(--btn);color:var(--ink);border-color:var(--line)}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc);background:transparent}
 select,input[type=text],input[type=number],input[type=date],textarea{background:#0f1215;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;font-size:16px;width:100%}
 textarea{resize:vertical;min-height:70px;font:inherit}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
 .chips button{min-height:40px;padding:0 4px;font-size:14px}
 .chips button.used{color:var(--mute);border-style:dashed}
@@ -375,7 +377,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.27-56</p>
+   <p class="note" id="ver">版本 2026.12.27-57</p>
   </div>
  </aside>
 </main>
