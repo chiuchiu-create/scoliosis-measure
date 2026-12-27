@@ -214,6 +214,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .rx,button.dng{color:#ff8a8e;border-color:#5a2a2e}.rx{flex:none;padding:0 14px;border-radius:14px}
 #cmpbar{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(rgba(13,15,18,0),var(--bg) 35%)}
 #cmpbar button{width:100%}
+.stepbar{position:sticky;bottom:0;display:flex;gap:8px;margin-top:auto;padding-top:8px;background:var(--panel);z-index:1}
+.stepbar .sb-l{flex:0 0 64px;min-height:52px;padding:0}
+.stepbar .sb-r{flex:1 1 auto;min-height:52px;padding:4px 10px;gap:4px;flex-wrap:wrap;line-height:1.3;font-size:14px}
+.sb-r span{font-weight:500;opacity:.92}.sb-r b{font-size:15px}.sb-r svg.i{width:16px;height:16px}
+.sl4{grid-template-columns:4.6em minmax(0,1fr) 3.2em 40px}.rs{min-height:38px;width:40px;padding:0}
 .pick{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto}.pick .ro{min-height:60px;border:1px solid var(--line)}.pick .ro img,.pick .ro .ph{width:40px;height:52px}
 .hfoot{margin-top:14px}
 .seg button{flex:1 1 0}
@@ -355,18 +360,17 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
   </div>
   <div class="pane" id="p-cmp" hidden>
    <div class="card" id="cmpt"></div>
-   <button class="pri" id="csave"><svg class="i" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>標示完成，輸入個案資料</button>
    <p class="note">依 X 光日期排列，較早的在前。每張可以各自雙指縮放、拖曳。要修改線條，點左上角的縮圖切到那一張再編輯。距離要比較 cm，兩張都要先設定比例尺。</p>
+   <div class="stepbar"><button id="cback" class="sb-l" type="button" aria-label="返回編輯"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="csave" type="button"><span>已確認X光大小及位置</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b>確認個案資訊</b></button></div>
   </div>
   <div class="pane" id="p-prev" hidden>
-   <div class="row"><button id="pvq">返回編輯</button><button id="pvok" class="pri"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出圖片</button></div>
-   <div class="sl"><label for="pls">椎節文字</label><input type="range" id="pls" min="0.4" max="2" step="0.05" value="1"><output id="opls">100%</output></div>
-   <div class="sl"><label for="pas">角度文字</label><input type="range" id="pas" min="0.4" max="2" step="0.05" value="1"><output id="opas">100%</output></div>
-   <button id="pvrst">標籤全部回到原位</button>
-   <p class="note">這就是輸出後的樣子。直接拖曳圖上的椎節標籤或角度數字移動位置；雙指可以放大查看。</p>
+   <div class="sl sl4"><label for="pls">椎節文字</label><input type="range" id="pls" min="0.4" max="2" step="0.05" value="1"><output id="opls">100%</output><button class="rs" id="plsr" type="button" aria-label="椎節標籤回到原位與原大小"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button></div>
+   <div class="sl sl4"><label for="pas">角度文字</label><input type="range" id="pas" min="0.4" max="2" step="0.05" value="1"><output id="opas">100%</output><button class="rs" id="pasr" type="button" aria-label="角度標籤回到原位與原大小"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button></div>
+   <p class="note">這就是輸出後的樣子。直接拖曳圖上的椎節標籤或角度數字移動位置；雙指可以放大查看。按 ↺ 讓該類標籤回到原位和原大小。</p>
+   <div class="stepbar"><button id="pvq" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="pvok" type="button"><span>確認標籤大小及位置</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="pvokt">輸出比較圖</b></button></div>
   </div>
   <div class="pane" id="p-out" hidden>
-   <div id="outcmp" class="row" hidden style="align-items:center;justify-content:space-between;margin-bottom:4px"><b>輸出比較圖</b><button id="outback" type="button">返回比較</button></div>
+   <div id="outcmp" hidden style="margin-bottom:4px"><b style="font-size:17px">確認個案資訊</b><p class="note" style="margin-top:2px">X 光的大小與位置已鎖定</p></div>
    <div class="fl"><label for="pname">個案姓名</label><input type="text" id="pname" autocomplete="off"></div>
    <div class="fl"><label for="bday">個案生日</label><input type="date" id="bday"><p class="note" id="agev"></p></div>
    <div class="fl"><label for="xdate">X 光拍攝日期</label><input type="date" id="xdate"></div>
@@ -376,9 +380,9 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
    <label for="memo" class="grp" style="margin:0">備註（會印在圖片下方）</label>
    <textarea id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
-   <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
-   <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.27-59</p>
+      <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
+   <p class="note" id="ver">版本 2026.12.27-60</p>
+   <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span>確認個案資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b>調整標籤位置</b></button></div>
   </div>
  </aside>
 </main>
@@ -720,7 +724,7 @@ function end(e){
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea,[contenteditable]'))e.preventDefault()});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(prev){const p=pos(e);pzoom(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}const p=pos(e);if(cmpView()){const si=cmpAt(p);if(si>=0&&!cLock)czoom(si,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}if(!src)return;zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(prev){const p=pos(e);pzoom(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}const p=pos(e);if(cmpView()){const si=cmpAt(p);if(si>=0&&!cLock&&tab!=='out')czoom(si,Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y);return}if(!src)return;zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y)},{passive:false});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
 
 /* ---------- labels ---------- */
@@ -872,7 +876,7 @@ function pzoom(f,px,py){const s=Math.max(PF*0.6,Math.min(PV.s*f,PF*10));PV.x=px-
 function prevSync(){$('pls').value=S.ls||1;$('pas').value=S.as||1;$('opls').textContent=Math.round((S.ls||1)*100)+'%';$('opas').textContent=Math.round((S.as||1)*100)+'%'}
 function prevStart(cm){
  if(!src)return;if(cm&&!cmpData())return;if(pending!==null){S.lines.splice(pending,1);hist.pop();pending=null}
- sel=null;locked=false;prev={dirty:true,c:null,rects:[],cmp:!!cm,snap:cm?{R:cmpRects(),CV:CV.map(v=>v&&{...v})}:null};prevRender();
+ sel=null;locked=false;$('pvokt').textContent=cm?'輸出比較圖':'輸出圖片';prev={dirty:true,c:null,rects:[],cmp:!!cm,snap:cm?{R:cmpRects(),CV:CV.map(v=>v&&{...v})}:null};prevRender();
  document.querySelector('nav').hidden=true;document.querySelectorAll('aside .pane').forEach(p=>p.hidden=true);$('p-prev').hidden=false;
  prevSync();fitPrev();ui();
 }
@@ -894,15 +898,16 @@ function prevMove(p){
 }
 function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
 var outCmp=false;
-function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('xrsf').hidden=outCmp;$('outcmp').hidden=!outCmp;if(typeof renderSlots==='function')renderSlots();if(outCmp)fitCmp(true);else{fit();draw()}}
+function outUI(){$('xdate').closest('.fl').hidden=outCmp;$('xrsf').hidden=outCmp;$('outcmp').hidden=!outCmp;if(typeof renderSlots==='function')renderSlots();if(outCmp)fitCmp(true);else{fit();draw()}}
 $('save').onclick=()=>prevStart(outCmp?1:0);
-$('outback').onclick=()=>setTab('cmp');
+$('outback').onclick=()=>setTab(outCmp?'cmp':'cobb');$('cback').onclick=()=>setTab('cobb');
 $('pvq').onclick=prevEnd;
 $('pvok').onclick=()=>{if(!prev)return;if(prev.dirty)prevRender();outName=prev.cmp?'Compare':'Cobb';showOut(prev.c)};
 const eachS=fn=>{if(prev&&prev.cmp)[0,1].forEach(i=>withSlot(i,fn));else fn()};
 $('pls').addEventListener('input',e=>{eachS(()=>{S.ls=+e.target.value});prevSync();if(prev){prev.dirty=true;draw()}});
 $('pas').addEventListener('input',e=>{eachS(()=>{S.as=+e.target.value});prevSync();if(prev){prev.dirty=true;draw()}});
-$('pvrst').onclick=()=>{push();eachS(()=>{for(const o of[...S.labels,...S.lines]){delete o.ox;delete o.oy}});if(prev){prev.dirty=true;draw()}};
+$('plsr').onclick=()=>{push();eachS(()=>{S.ls=1;for(const o of S.labels){delete o.ox;delete o.oy}});prevSync();if(prev){prev.dirty=true;draw()}};
+$('pasr').onclick=()=>{push();eachS(()=>{S.as=1;for(const o of S.lines){delete o.ox;delete o.oy}});prevSync();if(prev){prev.dirty=true;draw()}};
 $('dclose').onclick=()=>$('dlg').hidden=true;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').hidden=true});
 $('dl').onclick=async()=>{
@@ -1073,9 +1078,9 @@ function reCmp(){const R=cmpRects();if(!cR||(R[1].x>0)!==(cR[1].x>0)){fitCmp();r
 function cmpAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return CV[o[j]]?o[j]:-1}return -1}
 function czoom(si,f,px,py){const v=CV[si];const s=Math.max(CF[si]*0.5,Math.min(v.s*f,CF[si]*20));v.x=px-(px-v.x)*s/v.s;v.y=py-(py-v.y)*s/v.s;v.s=s;draw()}
 function cmpDown(p){
- if(pointers.size===2){if(!cLock&&drag&&drag.k==='cpan'){const [a,b]=[...pointers.values()];pinch={si:drag.si,d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...CV[drag.si]}}}drag=null;return}
+ if(pointers.size===2){if(!cLock&&tab!=='out'&&drag&&drag.k==='cpan'){const [a,b]=[...pointers.values()];pinch={si:drag.si,d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...CV[drag.si]}}}drag=null;return}
  if(pointers.size>2)return;const es=cmpSlotAt(p),eo=es>=0?slotGet(es):null;
- if(cLock)return;const si=cmpAt(p);drag=si>=0?{k:'cpan',si,sx:p.x,sy:p.y,v:{...CV[si]}}:null;
+ if(cLock||tab==='out'){drag=null;return}const si=cmpAt(p);drag=si>=0?{k:'cpan',si,sx:p.x,sy:p.y,v:{...CV[si]}}:null;
 }
 function cmpMove(p){
  if(pinch&&pointers.size===2&&pinch.si!=null){const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},v=pinch.v,si=pinch.si;
