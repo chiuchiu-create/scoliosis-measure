@@ -227,7 +227,10 @@ body.cmpflow nav,body.cmpflow #svb,body.cmpflow #upb,body.cmpflow .app>header h1
 #bkf{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 #svb{border-color:var(--c1);color:var(--c1);min-height:40px;padding:0 12px;position:relative;white-space:nowrap}
 #svb.dirty::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
-#hb{min-height:40px;padding:0 10px 0 4px;white-space:nowrap}
+#hb,#hl{min-height:40px;padding:0 10px 0 4px;white-space:nowrap;min-width:0}
+#hb{overflow:hidden;text-overflow:ellipsis;max-width:34vw;display:inline-flex}
+body.bound .app>header h1,body.bound .app>header>svg.i{display:none!important}
+@media(max-width:480px){#hb,#hl{font-size:15px;padding:0 8px 0 2px;gap:2px}#upb .ut{display:none}#upb{padding:0 11px}#svb{padding:0 10px}}
 #htoast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(13,15,18,.94);border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-size:14px;z-index:90;white-space:nowrap;pointer-events:none}
 #uf,#tgm{z-index:72}#lgc{z-index:76}
 #uf .box,#tgm .box,#lgc .box{max-height:100%;overflow-y:auto}
@@ -338,13 +341,14 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
 <input id="lgf" type="file" accept="image/*">
 <div class="app">
 <header>
- <button id="hb" type="button" aria-label="回到個案"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案</button>
+ <button id="hb" type="button" aria-label="回到個案"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案列表</button>
+ <button id="hl" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>個案列表</button>
  <svg class="i" viewBox="0 0 24 24" style="color:var(--acc)"><path d="M12 2c-2 3 2 5 0 8s2 5 0 8-1 4 0 4"/><path d="M8 5h8M7 9.5h9M8 14h8M8.5 18.5h7"/></svg>
  <h1><span id="apn">脊椎側彎X光繪圖</span> <small style="font-size:12px;color:var(--c3);font-weight:500">測試版</small></h1>
  <span class="sp"></span>
  <span id="cbt" hidden><button id="cgrid" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span class="bt">網格</span></button><button id="clock" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="bt">鎖定</span></button></span>
- <button id="svb" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>存檔</button>
- <button class="up" id="upb" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>上傳影像</button>
+ <button id="svb" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span class="ut">存檔</span></button>
+ <button class="up" id="upb" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span class="ut">上傳影像</span></button>
  <input id="file" type="file" accept="image/*">
  <claude-share></claude-share>
 </header>
@@ -456,7 +460,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-72 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-73 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1441,7 +1445,7 @@ $('pfx').onclick=async()=>{const p=PTS.find(x=>x.id===pfId);if(!p)return;const r
 /* workspace */
 const blobCanvas=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u});
 let cmpFlow=false;
-function flowUI(){document.body.classList.toggle('cmpflow',cmpFlow);$('hb').lastChild.textContent=cmpFlow&&pt?pt.name+'主頁':'個案'}
+function flowUI(){document.body.classList.toggle('cmpflow',cmpFlow);document.body.classList.toggle('bound',!!pt);$('hb').lastChild.textContent=pt?pt.name+'主頁':'個案列表';$('hl').hidden=!pt}
 function resetWork(){if(prev)prevEnd();cmpFlow=false;flowUI();cur=0;slots=[null,null];put(blankSlot());locked=false;drag=null;pinch=null;loupe=null;slotSig='';for(const id of['pname','bday','xdate','memo'])$(id).value='';outSex='';osxUI();syncAdj();$('calLen').value=S.calLen}
 async function loadRec(r){
  const im=await dbGet('imgs',r.id);if(!im||!im.blob)throw new Error('noimg');const c=await blobCanvas(im.blob);
@@ -1475,13 +1479,14 @@ async function saveCase(){
  finally{saving=false;$('svb').disabled=false;bindUI()}
 }
 $('svb').onclick=()=>saveCase();
-$('hb').onclick=async()=>{
+$('hb').onclick=()=>leaveWork(false);$('hl').onclick=()=>leaveWork(true);
+async function leaveWork(toList){
  if(geo){hint('請先套用或取消裁切');return}
- if(cmpFlow&&pt){if(dirtyList().length){const a=await ask('標籤位置還沒存','在比較圖調整過的標籤位置還沒存回紀錄。',[['存檔後返回','save',2],['不存檔，直接返回','drop'],['取消']]);if(!a)return;if(a==='save'&&!await saveCase())return}hv='pt';hp=pt.id;pt=null;resetWork();ui();showHome(true);return}
+ if(cmpFlow&&pt){if(dirtyList().length){const a=await ask('標籤位置還沒存','在比較圖調整過的標籤位置還沒存回紀錄。',[['存檔後返回','save',2],['不存檔，直接返回','drop'],['取消']]);if(!a)return;if(a==='save'&&!await saveCase())return}if(toList)hv='list';else{hv='pt';hp=pt.id}pt=null;resetWork();ui();showHome(true);return}
  if(pt&&dirtyList().length){const a=await ask('還沒存檔','這次的修改還沒存到「'+pt.name+'」的紀錄。',[['存檔後返回','save',2],['不存檔，直接返回','drop'],['取消']]);if(!a)return;if(a==='save'&&!await saveCase())return}
  else if(!pt&&[0,1].some(i=>{const s=slotGet(i);return s&&s.src&&!s.demo})){if(await ask('離開「只繪圖不建檔」？','這次不會存檔，離開後這次的標記會消失。',[['離開','go',1],['取消']])!=='go')return}
- if(pt){hv='pt';hp=pt.id}else hv='list';pt=null;resetWork();ui();showHome(true);
-};
+ if(pt&&!toList){hv='pt';hp=pt.id}else hv='list';pt=null;resetWork();ui();showHome(true);
+}
 $('hquick').onclick=()=>{pt=null;resetWork();const dm=makeDemo();S.lines=dm.lines;S.labels=dm.labels;S.next=null;setSource(dm.c,true);showHome(false);setTab('cobb')};
 /* user profile (使用者基本資料) */
 let PROF={name:'',title:'',sites:[]},UF=null,LGI={},LG=null,lgT=-1;
