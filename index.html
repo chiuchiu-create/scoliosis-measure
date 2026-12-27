@@ -314,7 +314,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <div class="fl"><label for="uft">職稱</label><input type="text" id="uft" maxlength="30" autocomplete="off" placeholder="例如：物理治療師"></div>
  <div id="ufs" style="display:flex;flex-direction:column;gap:10px"></div>
  <button type="button" id="ufa">＋ 新增場域</button>
- <p class="note">輸出圖會印上姓名、職稱和所選場域的機構名稱，logo 放在右上角。資料只存在這台裝置，「匯出備份」時會一起帶走。</p>
+ <p class="note">輸出圖會印上姓名、職稱和所選場域的機構名稱，logo 放在圖的右下角。資料只存在這台裝置，「匯出備份」時會一起帶走。</p>
  <div class="row"><button type="button" id="ufq" style="flex:1">取消</button><button class="pri" type="button" id="ufok" style="flex:1">儲存</button></div>
 </div></div>
 <div id="tgm" class="modal" hidden><div class="box"><b>管理標籤</b><p class="note">直接修改名稱，所有個案會一起更新。刪除標籤不會刪除個案。</p><div id="tgl" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="pri" id="tgq">完成</button></div></div>
@@ -440,7 +440,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-65</p>
+   <p class="note nci" id="ver">版本 2026.12.28-66</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -905,18 +905,21 @@ function infoLines(){
  if(iv('memo'))lines.push(...iv('memo').split('\n'));
  return lines;
 }
+function wrapUnits(t){const u=[];let c='';for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='（'&&c.trim()){u.push(c);c=''}c+=ch;
+  if(ch==='：'||ch==='　'||(ch===' '&&t[i+1]===' ')||(ch===' '&&t[i-1]==='→')){if(t[i+1]===' '&&ch===' '){c+=' ';i++}u.push(c);c=''}}
+ if(c)u.push(c);return u}
 function wrapInfo(lines,maxW,fs,nb){
- const g=document.createElement('canvas').getContext('2d'),out=[];
- lines.forEach((t,i)=>{const b=!nb&&i===0;g.font=`${b?700:400} ${b?fs*1.15:fs}px "Noto Sans TC",sans-serif`;const fit=x=>g.measureText(x).width<=maxW;
+ const g=document.createElement('canvas').getContext('2d'),out=[];out.over=false;
+ lines.forEach((t,i)=>{const b=!nb&&i===0;g.font=`${b?700:400} ${b?fs*1.15:fs}px "Noto Sans TC",sans-serif`;const fit=x=>g.measureText(x.trim()).width<=maxW;
   if(fit(t)){out.push({t,b});return}
-  const sep=t.includes('　　')?'　　':t.includes('　')?'　':'  ',segs=t.split(sep);let cur='';
-  const flush=()=>{if(cur)out.push({t:cur,b});cur=''};
-  for(const sg of segs){const nx=cur?cur+sep+sg:sg;if(fit(nx)){cur=nx;continue}flush();
-   if(fit(sg)){cur=sg;continue}let part='';for(const ch of sg){if(!fit(part+ch)){out.push({t:part,b});part=''}part+=ch}cur=part}
+  let cur='';const flush=()=>{const x=cur.trim();if(x)out.push({t:x,b});cur=''};
+  for(const sg of wrapUnits(t)){if(fit(cur+sg)){cur+=sg;continue}flush();
+   if(fit(sg)){cur=sg.replace(/^\s+/,'');continue}out.over=true;let part='';for(const ch of sg.trim()){if(!fit(part+ch)){out.push({t:part,b});part=''}part+=ch}cur=part}
   flush()});
  return out;
 }
-function headBar(Wt,fs,A,P,T,lg){
+function headBar(Wt,fs,A,P,T,lg){let r;for(let k=0;k<7;k++){r=headLay(Wt,fs*Math.pow(.9,k),A,P,T,lg);if(!r.over)break}return r}
+function headLay(Wt,fs,A,P,T,lg){
  const FN='"Noto Sans TC",sans-serif',pd=fs,lgW=lg?Math.round(Wt*.16):0,fm=fs*.95,lh=fs*1.6,lhm=fm*1.55,mc=document.createElement('canvas').getContext('2d');
  const mw=(ls,f,b)=>Math.max(0,...ls.map((t,i)=>{mc.font=`${b&&!i?700:400} ${b&&!i?f*1.15:f}px ${FN}`;return mc.measureText(t).width}));
  const hasM=P.length||T.length,av=Wt-pd*2-(lgW?lgW+pd*2:0)-(hasM?pd*2:0),mN=hasM?mw([...P,...T],fm)+2:0,lN=mw(A,fs,1)+2;
@@ -924,7 +927,7 @@ function headBar(Wt,fs,A,P,T,lg){
  const LA=wrapInfo(A,lfW,fs),LP=wrapInfo(P,mdW,fm,1),LT=wrapInfo(T,mdW,fm,1),lb=lg?logoBox(lg,lgW,Math.max(lgW*.7,fs*4)):null;
  const hA=LA.length*lh+fs*1.3,hM=(LP.length+LT.length)*lhm+(LP.length&&LT.length?fs*1.2:0),hL=lb?lb.h+fs*.6:0;
  const fh=Math.round(fs*1.8+Math.max(hA,hM,hL)),xm=pd+lfW+pd*2,xl=(mdW?xm+mdW+pd*2:pd+lfW+pd*2);
- return{h:fh,draw:g=>{g.textBaseline='top';LA.forEach((o,i)=>{g.fillStyle='#fff';g.font=`${o.b?700:400} ${o.b?fs*1.15:fs}px ${FN}`;g.fillText(o.t,pd,fs*.9+i*lh)});
+ return{h:fh,over:LA.over||LP.over||LT.over,draw:g=>{g.textBaseline='top';LA.forEach((o,i)=>{g.fillStyle='#fff';g.font=`${o.b?700:400} ${o.b?fs*1.15:fs}px ${FN}`;g.fillText(o.t,pd,fs*.9+i*lh)});
   g.fillStyle='#888';g.font=`${fs*.72}px ${FN}`;g.fillText('量測結果僅供臨床參考',pd,fh-fs*1.25);
   g.fillStyle='#2a3039';if(mdW)g.fillRect(xm-pd-1,fs*.7,2,fh-fs*1.4);if(lgW)g.fillRect(xl-pd-1,fs*.7,2,fh-fs*1.4);
   if(mdW){let y=(fh-hM)/2;g.font=`400 ${fm}px ${FN}`;LP.forEach(o=>{g.fillStyle='#fff';g.fillText(o.t,xm,y);y+=lhm});
@@ -944,12 +947,14 @@ function buildExport(){
    if(S.plumb&&S.labels.some(b=>!b.nd))A.push('距垂直線　'+[...S.labels].filter(b=>!b.nd).sort((a,b)=>a.y-b.y).map(b=>b.t+' '+dstr(b,true)).join('　'))}
   const P=sh.pt?[iv('pname')&&'個案：'+iv('pname'),[SEX[outSex]&&'性別：'+SEX[outSex],bd&&'生日：'+fd(bd)].filter(Boolean).join('　'),ag&&(x?'拍攝時年紀：':'年紀：')+ag].filter(Boolean):[];
   const T=sh.th?[thLine(),unitName()&&'機構名稱：'+unitName()].filter(Boolean):[];
-  const hb=headBar(w,fs,A,P,T,sh.logo?logoImg():null);hh=hb.h;H=hb.draw;
+  const hb=headBar(w,fs,A,P,T,null);hh=hb.h;H=hb.draw;
  }
  const c=document.createElement('canvas');c.width=w;c.height=h+hh;const g=c.getContext('2d');
  g.fillStyle='#111';g.fillRect(0,0,w,hh);g.drawImage(proc,0,hh);if(H)H(g);
  const sv=sel,pv0=pending;sel=null;pending=null;exRec=[];g.save();g.beginPath();g.rect(0,hh,w,h);g.clip();annot(g,p=>({x:p.x,y:p.y+hh}),k);g.restore();
- const rects=tagR(exRec,1);exRec=null;sel=sv;pending=pv0;return{c,rects};
+ const rects=tagR(exRec,1);exRec=null;sel=sv;pending=pv0;
+ const lg=head&&sh.logo?logoImg():null;if(lg){const lb=logoBox(lg,w*.22,w*.14),m=Math.max(fs*.9,8);drawLogo(g,lg,w-m-lb.w,hh+h-m-lb.h,lb)}
+ return{c,rects};
 }
 function showOut(c){
  c.toBlob(b=>{
@@ -1253,13 +1258,14 @@ function buildCmp(){
    if(d.dists.length){const u=d.cm?' cm':' px',n=d.cm?2:0;A.push('距垂直線　'+d.dists.map(x=>`${x.t} ${f(x.a,n,'')}→${f(x.b,n,u)}`).join('　'))}}
   const P=sh.pt?[iv('pname')&&'個案：'+iv('pname'),[SEX[outSex]&&'性別：'+SEX[outSex],bd&&'生日：'+fd(bd)].filter(Boolean).join('　'),bd&&ageStr(bd)&&'年紀：'+ageStr(bd)].filter(Boolean):[];
   const T=sh.th?[thLine(),unitName()&&'機構名稱：'+unitName()].filter(Boolean):[];
-  const hb=headBar(Wt,fs,A,P,T,sh.logo?logoImg():null);fh=hb.h;H=hb.draw;
+  const hb=headBar(Wt,fs,A,P,T,null);fh=hb.h;H=hb.draw;
  }
  const top=fh+th,c=document.createElement('canvas');c.width=Wt;c.height=Math.round(top+Ht);const g=c.getContext('2d');
  g.fillStyle='#111';g.fillRect(0,0,c.width,c.height);if(H)H(g);
  let ox=0;d.o.forEach((si,j)=>{let sxd='',srs='';withSlot(si,()=>{sxd=xd;srs=S.risser||'';const sv=sel,pv2=pending;sel=null;pending=null;const k=sc[j],x0=ox,q=reg[j];g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();g.fillStyle='#000';g.fillRect(x0,top,ws[j],Ht);g.imageSmoothingQuality='high';g.drawImage(proc,x0-q.x*k,top-q.y*k,proc.width*k,proc.height*k);exRec=[];clipL=x0;annot(g,p=>({x:x0+(p.x-q.x)*k,y:top+(p.y-q.y)*k}),Math.max(ws[j],Ht)/900);rects=rects.concat(tagR(exRec,k));exRec=null;clipL=0;g.restore();sel=sv;pending=pv2});
   const ag=[ageStr(bd,sxd),srs&&'Risser '+srs].filter(Boolean).join(' · ');g.fillStyle='#fff';g.font=`700 ${fs*1.25}px ${FN}`;g.textBaseline='middle';g.textAlign='center';g.fillText(d.names[j],ox+ws[j]/2,fh+th*(ag?.36:.5));
   if(ag){g.fillStyle='#b8c0c9';g.font=`${fs*.9}px ${FN}`;g.fillText(ag,ox+ws[j]/2,fh+th*.74)}g.textAlign='left';ox+=ws[j]+gp});
+ const lg=head&&sh.logo?logoImg():null;if(lg){const lb=logoBox(lg,Wt*.14,Wt*.09),m=Math.max(fs*.9,8);drawLogo(g,lg,Wt-m-lb.w,top+Ht-m-lb.h,lb)}
  return{c,rects};
 }
 $('csave').onclick=()=>{if(!cmpData())return;prevStart(1)};

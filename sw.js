@@ -1,6 +1,6 @@
 // 網頁本體：先抓網路上的最新版（不用瀏覽器快取），沒網路時才用離線快取
 // 圖示、字型等：先用快取，背景更新
-const CACHE = 'cobb-v16';
+const CACHE = 'cobb-v18';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
