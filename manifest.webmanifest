@@ -1,6 +1,6 @@
 {
   "name": "脊椎側彎量測",
-  "short_name": "側彎量測",
+  "short_name": "側彎繪圖",
   "description": "上傳 X 光，畫線量測 Cobb 角、標示椎節與垂直線距離。",
   "lang": "zh-Hant",
   "start_url": "./",
