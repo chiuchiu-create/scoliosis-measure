@@ -6,8 +6,8 @@
 <title>脊椎側彎量測</title>
 <meta name="claude:search" content="脊椎側彎 Cobb 角量測工具：上傳 X 光或照片，在影像上畫兩條終板線自動算出 Cobb 角度，可標示每一節椎體名稱，並調整亮度、對比、曝光、反相、旋轉、左右反轉、裁切、拉直與梯形（透視）修正；每個 Cobb 角可命名，並可鎖定畫面只做縮放移動，可加垂直線並以比例尺量測各椎節到垂直線的水平距離，填入個案、治療師與 X 光日期後輸出含標記的圖片。深色看片介面，支援手機、平板與電腦，類似量角器或骨科看片軟體。">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
-<link rel="icon" type="image/png" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
 <meta name="theme-color" content="#16191e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -287,7 +287,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
  <p class="sp-ver" id="spv"></p>
 </div>
 <div id="home">
- <header><img class="hlogo" src="icons/icon-192.png" alt=""><h1>脊椎側彎X光繪圖</h1><span class="sp"></span><button id="hquick" type="button">只繪圖不建檔</button></header>
+ <header><img class="hlogo" src="icons/icon-192.png?v=3" alt=""><h1>脊椎側彎X光繪圖</h1><span class="sp"></span><button id="hquick" type="button">只繪圖不建檔</button></header>
  <div class="hbody" id="hbody">
   <section id="hv-list">
    <button class="uprof" id="hprof" type="button"><span class="av"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span class="pm"><b>使用者基本資料</b><small id="hprofs"></small></span></button>
@@ -461,7 +461,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-78</p>
+   <p class="note nci" id="ver">版本 2026.12.28-79</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
