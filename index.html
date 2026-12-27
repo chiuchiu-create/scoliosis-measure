@@ -376,12 +376,12 @@ body.cmpflow nav,body.cmpflow #svb,body.cmpflow #upb,body.cmpflow .app>header h1
    <div class="fl"><label for="xdate">X 光拍攝日期</label><input type="date" id="xdate"></div>
    <div class="fl" id="xrsf"><label for="xrs">Risser 分級（這張 X 光）</label><select id="xrs"><option value="">未評估</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
    <div class="fl"><label for="tname">治療師姓名</label><input type="text" id="tname" autocomplete="off"></div>
-   <div class="fl"><label for="unit">測量單位</label><input type="text" id="unit" value="勁好物理治療所"></div>
+   <div class="fl"><label for="unit">機構名稱（選填）</label><input type="text" id="unit" value="勁好物理治療所"></div>
    <label for="memo" class="grp" style="margin:0">備註（會印在圖片下方）</label>
    <textarea id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.27-61</p>
+   <p class="note" id="ver">版本 2026.12.27-62</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span>確認個案資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b>調整標籤位置</b></button></div>
   </div>
  </aside>
@@ -833,7 +833,7 @@ function infoLines(){
  const d=new Date(),md=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
  const i1=[iv('pname')&&'個案：'+iv('pname'),pt&&SEX[pt.sex]&&'性別：'+SEX[pt.sex],bd&&'生日：'+fd(bd)+(ag?'（'+ag+'）':'')].filter(Boolean).join('　　');
  const i2=[iv('xdate')&&'X 光日期：'+fd(iv('xdate')),S.risser&&'Risser：'+S.risser,$('stamp').checked&&'量測日期：'+md].filter(Boolean).join('　　');
- const i3=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');
+ const i3=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'機構名稱：'+iv('unit')].filter(Boolean).join('　　');
  for(const x of[i1,i2,i3])if(x)lines.push(x);
  if(S.plumb&&S.labels.some(b=>!b.nd))lines.push('距垂直線　'+[...S.labels].filter(b=>!b.nd).sort((a,b)=>a.y-b.y).map(b=>b.t+' '+dstr(b,true)).join('　'));
  if(iv('memo'))lines.push(...iv('memo').split('\n'));
@@ -1148,7 +1148,7 @@ function buildCmp(){
  d.curves.forEach(c=>lines.push(`${c.name}　${f(c.a,1,'°')} → ${f(c.b,1,'°')}${c.a!=null&&c.b!=null?'（'+sg(c.b-c.a,1)+'°）':''}`));
  if(d.dists.length){const u=d.cm?' cm':' px',n=d.cm?2:0;lines.push('距垂直線　'+d.dists.map(x=>`${x.t} ${f(x.a,n,'')}→${f(x.b,n,u)}`).join('　'))}
  const i1=[iv('pname')&&'個案：'+iv('pname'),pt&&SEX[pt.sex]&&'性別：'+SEX[pt.sex],bd&&'生日：'+fd(bd)].filter(Boolean).join('　　');if(i1)lines.push(i1);
- const i2=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'測量單位：'+iv('unit')].filter(Boolean).join('　　');if(i2)lines.push(i2);
+ const i2=[iv('tname')&&'治療師：'+iv('tname'),iv('unit')&&'機構名稱：'+iv('unit')].filter(Boolean).join('　　');if(i2)lines.push(i2);
  const dt=new Date();if($('stamp').checked)lines.push(`量測日期 ${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`);
  if(iv('memo'))lines.push(...iv('memo').split('\n'));
  const L=wrapInfo(lines,Wt-fs*2,fs),fh=Math.round(fs*1.1+L.length*fs*1.6+fs*1.5),top=fh+th,c=document.createElement('canvas');c.width=Wt;c.height=Math.round(top+Ht);const g=c.getContext('2d');
