@@ -436,9 +436,9 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
   </div>
   <div class="pane" id="p-fin" hidden>
    <b style="font-size:17px">完整預覽</b>
-   <p class="note">這就是輸出的完整圖，雙指或滾輪只能整張一起放大縮小，用來查看細節。</p>
+   <p class="note">灰色底上就是輸出的完整圖，雙指或滾輪只能整張一起放大縮小，用來查看細節。按「下載儲存」會直接開啟儲存／分享。</p>
    <div class="tg4" id="fntg"><button type="button" data-k="chg"></button><button type="button" data-k="pt"></button><button type="button" data-k="th"></button><button type="button" data-k="logo"></button></div>
-   <div class="stepbar"><button id="fnq" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="fnok" type="button"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><b>下載儲存</b></button></div>
+   <div class="stepbar"><button id="fnq" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="fnok" type="button"><svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg><b id="fnokt">下載儲存</b></button></div>
   </div>
   <div class="pane" id="p-out" hidden>
    <div id="outcmp" hidden style="margin-bottom:4px"><b style="font-size:17px">確認輸出資訊</b><p class="note" style="margin-top:2px" id="outcmpn">確認要印在比較圖上的資料</p></div>
@@ -456,7 +456,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-71 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-72 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -994,7 +994,7 @@ function prevStart(cm){
 }
 function paneOnly(id){document.querySelectorAll('aside .pane').forEach(p=>p.hidden=p.id!==id)}
 function prevEnd(){document.body.classList.remove('infost');document.body.classList.remove('outflow');const cm=prev&&prev.cmp,fr=prev&&prev.from;prev=null;outSi=false;if(outCmp)outCmp=false;outUI();document.querySelector('nav').hidden=false;$('p-prev').hidden=true;$('p-fin').hidden=true;$('p-out').hidden=true;setTab(cm?'cmp':fr&&fr!=='out'?fr:'cobb');if(!cm)fit()}
-function cmpStage(st){if(!prev)return;document.body.classList.toggle('infost',st==='info');prev.stage=st;prev.dirty=true;outCmp=st==='info'&&prev.cmp;outSi=st==='info'&&!prev.cmp;outUI();paneOnly(st==='lab'?'p-prev':st==='info'?'p-out':'p-fin');if(st==='fin')finUI();prevRender();fitPrev();ui()}
+function cmpStage(st){if(!prev)return;document.body.classList.toggle('infost',st==='info');prev.stage=st;prev.dirty=true;outCmp=st==='info'&&prev.cmp;outSi=st==='info'&&!prev.cmp;outUI();paneOnly(st==='lab'?'p-prev':st==='info'?'p-out':'p-fin');if(st==='fin')finUI();prevRender();fitPrev();ui();if(st==='fin'){$('fnokt').textContent=pt?'下載儲存（存進輸出紀錄）':'下載儲存';finBlob()}}
 function finUI(){const N={chg:[prev.cmp?'改變數據':'量測數據','只留日期'],pt:['個案資訊'],th:['治療師資訊'],logo:['場域 logo']},hl=!!logoImg();$('fntg').querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,on=!!prev.show[k]&&(k!=='logo'||hl);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.disabled=k==='logo'&&!hl;b.innerHTML=`${N[k][0]}<small>${k==='logo'&&!hl?'未設定':on?'顯示中':N[k][1]||'已隱藏'}</small>`})}
 function prevDown(p,touch){
  if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},v:{...PV}};drag=null;return}
@@ -1011,7 +1011,7 @@ function prevMove(p){
  if(drag.k==='pvpan'){PV.x=drag.v.x+p.x-drag.sx;PV.y=drag.v.y+p.y-drag.sy;draw();return}
  if(drag.k==='pv'){const q={x:(p.x-PV.x)/PV.s,y:(p.y-PV.y)/PV.s};drag.o.ox=drag.ox+(q.x-drag.sq.x)/drag.u;drag.o.oy=drag.oy+(q.y-drag.sq.y)/drag.u;prev.dirty=true;draw()}
 }
-function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
+function paintPrev(){ctx.fillStyle=prev.stage==='fin'?'#cfd3d8':'#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
 var outCmp=false,outSi=false;
 function outRO(){if(!(outCmp||outSi))return;const ro=!!pt;$('p-out').classList.toggle('ro',ro);$('oro1c').hidden=!ro;
  const iv=id=>$(id).value.trim(),fd=x=>x?x.replace(/-/g,'/'):'',bd=iv('bday'),x=outCmp?'':iv('xdate'),ag=ageStr(bd,x),kv=a=>a.map(([k,v])=>`<span>${k}</span><b>${esc(v||'—')}</b>`).join('');
@@ -1022,11 +1022,16 @@ function outUI(){$('p-out').classList.toggle('ci',!!outCmp);$('p-out').classList
 $('save').onclick=()=>{if(prev)cmpStage('fin');else prevStart(0)};
 $('outback').onclick=()=>{if(prev)cmpStage('lab');else setTab('cobb')};
 $('fnq').onclick=()=>cmpStage('info');
-$('fnok').onclick=async()=>{if(!prev)return;if(prev.dirty)prevRender();const P=prev,c=P.c,p=pt;outName=P.cmp?'Compare':'Cobb';
- let meta=null;if(P.cmp){const d=cmpData();meta={kind:'c',label:d?d.names.join(' → '):''}}else meta={kind:'s',label:'X 光 '+(xd?fmtD(xd):'未填日期')};
- const fresh=p&&P.saved!==c;P.saved=c;
- showOut(c,async b=>{if(!fresh||!b)return;let ok=true;if(dirtyList().length)ok=await saveCase();const so=await saveOut(p,b,c,meta);hint(so?(ok?'已存檔，圖片也存到「輸出紀錄」':'圖片已存到「輸出紀錄」，紀錄存檔失敗'):'圖片沒有存到輸出紀錄')})};
-$('fntg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!prev||b.disabled)return;const k=b.dataset.k;prev.show[k]=!prev.show[k];finUI();prev.dirty=true;draw()};$('cback').onclick=()=>{if(cmpFlow)$('hb').click();else setTab('cobb')};
+function finBlob(){if(!prev||prev.stage!=='fin')return;if(prev.dirty)prevRender();const P=prev,c=P.c;if(P.bc===c)return;P.bc=c;P.blob=null;c.toBlob(b=>{if(P.bc===c)P.blob=b},'image/jpeg',0.92)}
+$('fnok').onclick=async()=>{if(!prev)return;const P=prev;if(P.dirty)prevRender();const c=P.c,p=pt;let b=P.bc===c?P.blob:null;
+ if(!b){b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));P.bc=c;P.blob=b}if(!b)return;
+ outName=P.cmp?'Compare':'Cobb';outBlob=b;if(outUrl)URL.revokeObjectURL(outUrl);outUrl=URL.createObjectURL(b);
+ const fresh=p&&P.saved!==c;P.saved=c;let meta=null;
+ if(fresh){if(P.cmp){const d=cmpData();meta={kind:'c',label:d?d.names.join(' → '):''}}else meta={kind:'s',label:'X 光 '+(xd?fmtD(xd):'未填日期')}}
+ const sh=shareOut(t=>hint(t));
+ if(fresh){let ok=true;if(dirtyList().length)ok=await saveCase();const so=await saveOut(p,b,c,meta);hint(so?(ok?'已存檔，圖片也存到「輸出紀錄」':'圖片已存到「輸出紀錄」，紀錄存檔失敗'):'圖片沒有存到輸出紀錄')}
+ await sh};
+$('fntg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!prev||b.disabled)return;const k=b.dataset.k;prev.show[k]=!prev.show[k];finUI();prev.dirty=true;draw();requestAnimationFrame(finBlob)};$('cback').onclick=()=>{if(cmpFlow)$('hb').click();else setTab('cobb')};
 $('pvq').onclick=prevEnd;
 $('pvok').onclick=()=>{if(prev)cmpStage('info')};
 const eachS=fn=>{if(prev&&prev.cmp)[0,1].forEach(i=>withSlot(i,fn));else fn()};
@@ -1036,13 +1041,14 @@ $('plsr').onclick=()=>{push();eachS(()=>{S.ls=1;for(const o of S.labels){delete 
 $('pasr').onclick=()=>{push();eachS(()=>{S.as=1;for(const o of S.lines){delete o.ox;delete o.oy}});prevSync();if(prev){prev.dirty=true;draw()}};
 $('dclose').onclick=()=>$('dlg').hidden=true;
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').hidden=true});
-$('dl').onclick=async()=>{
+$('dl').onclick=()=>shareOut(t=>{$('dmsg').textContent=t});
+async function shareOut(say){
  if(!outBlob)return;const d=new Date(),fn=`${outName}_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.jpg`;
- if(dl){try{await dl.save({filename:fn,data:outBlob});$('dmsg').textContent='已儲存。'}catch(err){$('dmsg').textContent=err&&err.code==='declined'?'已取消下載。':'這裡無法直接下載，請長按圖片或按右鍵另存。'}return}
+ if(dl){try{await dl.save({filename:fn,data:outBlob});say('已儲存。')}catch(err){say(err&&err.code==='declined'?'已取消下載。':'這裡無法直接下載，請長按圖片或按右鍵另存。')}return}
  const file=new File([outBlob],fn,{type:'image/jpeg'});
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(err){if(err&&err.name!=='AbortError')$('dmsg').textContent='無法開啟分享，請長按圖片儲存。'}return}
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(err){if(err&&err.name!=='AbortError')say('無法開啟分享，請再按一次「下載儲存」。')}return}
  const a=document.createElement('a');a.href=outUrl;a.download=fn;document.body.appendChild(a);a.click();a.remove();
-};
+}
 window.claude?.use?.('downloads').then(n=>{dl=n}).catch(()=>{});
 if(0&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 
@@ -1486,7 +1492,7 @@ function unitName(){const x=curSite();return x?x.name.trim():''}
 function logoImg(){const x=curSite(),im=x&&x.logo&&LGI[x.id];return im&&im.complete&&im.naturalWidth?im:null}
 function thLine(){const n=(PROF.name||'').trim();if(!n)return'';return(PROF.title&&n===PROF.name?PROF.title:'治療師')+'：'+n}
 function profApply(){
- for(const x of PROF.sites)if(x.logo&&(!LGI[x.id]||LGI[x.id].src!==x.logo)){const im=new Image();im.onload=()=>{if(prev){prev.dirty=true;if(prev.stage==='fin')finUI();draw()}};im.src=x.logo;LGI[x.id]=im}
+ for(const x of PROF.sites)if(x.logo&&(!LGI[x.id]||LGI[x.id].src!==x.logo)){const im=new Image();im.onload=()=>{if(prev){prev.dirty=true;if(prev.stage==='fin'){finUI();requestAnimationFrame(finBlob)}draw()}};im.src=x.logo;LGI[x.id]=im}
  let cs=null;try{cs=localStorage.getItem('jh_site')}catch(_){}
  $('unit').innerHTML=PROF.sites.map(x=>`<option value="${esc(x.id)}">${esc(x.name.trim()||'（未命名場域）')}</option>`).join('')+`<option value="">${PROF.sites.length?'不顯示機構名稱':'尚未設定（到首頁「使用者基本資料」新增）'}</option>`;
  $('unit').value=cs!==null&&(cs===''||PROF.sites.some(x=>x.id===cs))?cs:PROF.sites[0]?PROF.sites[0].id:'';
