@@ -304,7 +304,7 @@ textarea{resize:vertical;min-height:70px;font:inherit}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.26-52</p>
+   <p class="note" id="ver">版本 2026.12.26-53</p>
   </div>
  </aside>
 </main>
@@ -452,11 +452,8 @@ function pairs(){
 }
 function lineCol(i){return COL[Math.floor(i/2)%COL.length]}
 function labelName(i){
- const ps=pairs(),p=ps[i];if(p.l1.name)return p.l1.name;
- const mid=l=>({x:(l.a.x+l.b.x)/2,y:(l.a.y+l.b.y)/2});
- let m1=mid(p.l1),m2=mid(p.l2);const sw=m1.y>m2.y;if(sw)[m1,m2]=[m2,m1];
- const near=(m,s)=>{let best=null,bd=1e9;for(const b of S.labels){if((b.y-m.y)*s<0)continue;const d=Math.hypot(b.x-m.x,b.y-m.y);if(d<bd){bd=d;best=b}}return bd<(src?Math.max(src.width,src.height)*.08:100)?best.t:null};
- const a=near(m1,1),b=near(m2,-1);return a&&b?a+'–'+b:'第 '+(i+1)+' 個彎';
+ const p=pairs()[i];if(p&&p.l1.name)return p.l1.name;
+ const n=i+1,d='零一二三四五六七八九';return '第'+(n<10?d[n]:n===10?'十':n<20?'十'+d[n-10]:n)+'個彎';
 }
 
 /* ---------- drawing ---------- */
