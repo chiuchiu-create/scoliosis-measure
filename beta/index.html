@@ -250,7 +250,7 @@ body.bound .app>header h1,body.bound .app>header>svg.i{display:none!important}
 #htags::-webkit-scrollbar{display:none}
 #htags button,#pftg button{flex:none;min-height:36px;border-radius:18px;padding:0 13px;font-size:14px;white-space:nowrap}
 #htags button.on,#pftg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-#htags .hm{color:var(--mute);border-style:dashed}
+#htags .hm{color:#87ced4;border-color:#87ced4;background:transparent}
 #pftg{display:flex;flex-wrap:wrap;gap:6px}
 .tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .tg{font-size:12px;line-height:1;padding:4px 8px;border-radius:10px;background:#252b34;color:var(--c1);white-space:nowrap}
@@ -469,7 +469,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-90 測試版</p>
+   <p class="note nci" id="ver">版本 2026.12.28-91 測試版</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1367,7 +1367,7 @@ function renderHome(){
  $('hv-list').hidden=hv!=='list';$('hv-pt').hidden=hv!=='pt';$('hv-out').hidden=hv!=='out';
  if(hv==='list'){
   const at=allTags();if(htag&&htag!==NOTAG&&!at.includes(htag))htag='';const nn=PTS.filter(p=>!(p.tags||[]).length).length;if(htag===NOTAG&&!nn)htag='';
-  $('htags').hidden=!at.length;$('htags').innerHTML=at.length?[['',`全部 ${PTS.length}`],...at.map(t=>[t,`${t} ${PTS.filter(p=>(p.tags||[]).includes(t)).length}`]),...(nn?[[NOTAG,`未分類 ${nn}`]]:[])].map(([v,l])=>`<button type="button" data-h="${esc(v)}" class="${htag===v?'on':''}">${esc(l)}</button>`).join('')+'<button type="button" class="hm" data-hm>管理標籤</button>':'';
+  $('htags').hidden=!at.length;$('htags').innerHTML=at.length?'<button type="button" class="hm" data-hm>管理標籤</button>'+[['',`全部 ${PTS.length}`],...at.map(t=>[t,`${t} ${PTS.filter(p=>(p.tags||[]).includes(t)).length}`]),...(nn?[[NOTAG,`未分類 ${nn}`]]:[])].map(([v,l])=>`<button type="button" data-h="${esc(v)}" class="${htag===v?'on':''}">${esc(l)}</button>`).join(''):'';
   const q=$('hq').value.trim().toLowerCase(),ps=PTS.filter(p=>(!htag||(htag===NOTAG?!(p.tags||[]).length:(p.tags||[]).includes(htag)))&&(!q||(p.name||'').toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q)))).sort((a,b)=>(b.updated||0)-(a.updated||0));
   $('plist').innerHTML=ps.length?ps.map(p=>{const rs=recsOf(p.id),l=rs[0],mx=l&&l.curves&&l.curves.length?Math.max(...l.curves.map(c=>+c.deg)):null;
    return`<button class="pc" data-p="${esc(p.id)}"><span class="av ${p.sex==='F'?'f':p.sex==='M'?'m':''}">${esc((p.name||'?').slice(0,1))}</span><span class="pm"><b>${esc(p.name||'未命名')}</b><small>${esc(ptMeta(p))||'&nbsp;'}</small><small>${rs.length?rs.length+' 筆紀錄 · 最近 '+(l.xd?fmtD(l.xd):'未填日期'):'尚無 X 光紀錄'}</small>${tagsH(p.tags)}</span>${mx!=null?`<span class="pd">${mx.toFixed(1)}°</span>`:''}</button>`}).join('')
