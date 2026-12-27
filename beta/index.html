@@ -213,6 +213,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .rx,button.dng{color:#ff8a8e;border-color:#5a2a2e}.rx{flex:none;padding:0 14px;border-radius:14px}
 #cmpbar{position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(rgba(13,15,18,0),var(--bg) 35%)}
 #cmpbar button{width:100%}
+.pick{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow-y:auto}.pick .ro{min-height:60px;border:1px solid var(--line)}.pick .ro img,.pick .ro .ph{width:40px;height:52px}
 .hfoot{margin-top:14px}
 .seg button{flex:1 1 0}
 #pf{z-index:70}#cfm{z-index:80}
@@ -376,7 +377,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
    <label class="sw">圖片加上日期<input type="checkbox" id="stamp" checked></label>
    <button class="pri" id="save"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>輸出前預覽</button>
    <p class="note">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note" id="ver">版本 2026.12.27-57 測試版</p>
+   <p class="note" id="ver">版本 2026.12.27-58 測試版</p>
   </div>
  </aside>
 </main>
@@ -422,7 +423,7 @@ function setSource(c,isDemo){
  src=c;demo=!!isDemo;
  srcData=c.getContext('2d').getImageData(0,0,c.width,c.height);
  proc.width=c.width;proc.height=c.height;
- applyAdj();fit();if(cmpView())fitCmp();
+ applyAdj();fit();if(cmpView())fitCmp(true);
 }
 function loadFile(f){if(prev)prevEnd();
  if(!f||!/^image\//.test(f.type)){hint('請選擇圖片檔（JPG、PNG、HEIC 截圖等）');return}
@@ -502,7 +503,7 @@ function resize(){
  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  if(!src||!fitS.done||(fitted&&!pointers.size&&!drag)){fit();fitS.done=1}else draw();
  if(prev)fitPrev();
- if(cmpView())fitCmp();
+ if(cmpView())reCmp();
 }
 const disp=()=>geo?geoCv:src;
 function fitS(){const d=disp();return d?Math.min(W/d.width,H/d.height)*0.94:1}
@@ -757,7 +758,7 @@ function ui(){
 function setTab(t){
  tab=t;if(typeof outUI==='function'&&outCmp){outCmp=false;outUI()}if(t==='out')sel=null;calMode=false;if(pending!==null&&t!=='cobb'){S.lines.splice(pending,1);hist.pop();pending=null}
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- ['cobb','lab','dist','img','cmp','out'].forEach(k=>$('p-'+k).hidden=k!==t);if(t==='cmp')fitCmp();ui();
+ ['cobb','lab','dist','img','cmp','out'].forEach(k=>$('p-'+k).hidden=k!==t);if(t==='cmp')fitCmp(true);ui();
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=document.querySelector('aside'),m=matchMedia('(max-width:820px)').matches;if(m&&b.dataset.t===tab)a.classList.toggle('min');else{a.classList.remove('min');setTab(b.dataset.t)}});
 function delSel(){
@@ -870,7 +871,7 @@ function pzoom(f,px,py){const s=Math.max(PF*0.6,Math.min(PV.s*f,PF*10));PV.x=px-
 function prevSync(){$('pls').value=S.ls||1;$('pas').value=S.as||1;$('opls').textContent=Math.round((S.ls||1)*100)+'%';$('opas').textContent=Math.round((S.as||1)*100)+'%'}
 function prevStart(cm){
  if(!src)return;if(cm&&!cmpData())return;if(pending!==null){S.lines.splice(pending,1);hist.pop();pending=null}
- sel=null;locked=false;prev={dirty:true,c:null,rects:[],cmp:!!cm};prevRender();
+ sel=null;locked=false;prev={dirty:true,c:null,rects:[],cmp:!!cm,snap:cm?{R:cmpRects(),CV:CV.map(v=>v&&{...v})}:null};prevRender();
  document.querySelector('nav').hidden=true;document.querySelectorAll('aside .pane').forEach(p=>p.hidden=true);$('p-prev').hidden=false;
  prevSync();fitPrev();ui();
 }
@@ -892,7 +893,7 @@ function prevMove(p){
 }
 function paintPrev(){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);if(prev.dirty)prevRender();ctx.save();ctx.translate(PV.x,PV.y);ctx.scale(PV.s,PV.s);ctx.imageSmoothingQuality='high';ctx.drawImage(prev.c,0,0);ctx.restore()}
 var outCmp=false;
-function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('xrsf').hidden=outCmp;$('outcmp').hidden=!outCmp;if(typeof renderSlots==='function')renderSlots();if(outCmp)fitCmp();else{fit();draw()}}
+function outUI(){const b=$('save');b.lastChild.textContent=outCmp?'比較圖輸出前預覽':'輸出前預覽';$('xdate').closest('.fl').hidden=outCmp;$('xrsf').hidden=outCmp;$('outcmp').hidden=!outCmp;if(typeof renderSlots==='function')renderSlots();if(outCmp)fitCmp(true);else{fit();draw()}}
 $('save').onclick=()=>prevStart(outCmp?1:0);
 $('outback').onclick=()=>setTab('cmp');
 $('pvq').onclick=prevEnd;
@@ -1057,11 +1058,17 @@ function order(){const a=slotGet(0),b=slotGet(1);return a&&b&&a.xd&&b.xd&&b.xd<a
 function cmpSide(){const g=6,dims=[0,1].map(i=>{const q=slotGet(i);return q&&q.src?[q.src.width,q.src.height]:null}).filter(Boolean);if(!dims.length)dims.push([1,2]);
  const fit=(w,h)=>Math.min(...dims.map(([a,b])=>Math.min((w-12)/a,(h-42)/b)));return fit((W-g)/2,H)>=fit(W,(H-g)/2)}
 function cmpRects(){const g=6,side=cmpSide();return side?[{x:0,y:0,w:(W-g)/2,h:H},{x:(W+g)/2,y:0,w:(W-g)/2,h:H}]:[{x:0,y:0,w:W,h:(H-g)/2},{x:0,y:(H+g)/2,w:W,h:(H-g)/2}]}
-function fitCmp(){
+let cR=null;
+function fitCmp(keep){
  const R=cmpRects();order().forEach((si,j)=>{const s=slotGet(si);if(!s||!s.src){CV[si]=null;return}
+  if(keep&&CV[si]&&CV[si].src===s.src&&CV[si].j===j)return;
   const r=R[j],top=34,ww=s.src.width,hh=s.src.height,sc=Math.min((r.w-12)/ww,(r.h-top-8)/hh);CF[si]=sc;
-  CV[si]={s:sc,x:r.x+(r.w-ww*sc)/2,y:r.y+top+(r.h-top-8-hh*sc)/2}});draw();
+  CV[si]={s:sc,x:r.x+(r.w-ww*sc)/2,y:r.y+top+(r.h-top-8-hh*sc)/2,src:s.src,j}});cR=R;draw();
 }
+function reCmp(){const R=cmpRects();if(!cR||(R[1].x>0)!==(cR[1].x>0)){fitCmp();return}
+ order().forEach((si,j)=>{const v=CV[si];if(!v||v.j!==j)return;const a=cR[j],b=R[j],f=Math.min((b.w-12)/(a.w-12),(b.h-42)/(a.h-42));if(!isFinite(f)||f<=0)return;
+  const qx=(a.x+a.w/2-v.x)/v.s,qy=(a.y+34+(a.h-42)/2-v.y)/v.s;v.s*=f;CF[si]*=f;v.x=b.x+b.w/2-qx*v.s;v.y=b.y+34+(b.h-42)/2-qy*v.s});
+ fitCmp(true)}
 function cmpAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return CV[o[j]]?o[j]:-1}return -1}
 function czoom(si,f,px,py){const v=CV[si];const s=Math.max(CF[si]*0.5,Math.min(v.s*f,CF[si]*20));v.x=px-(px-v.x)*s/v.s;v.y=py-(py-v.y)*s/v.s;v.s=s;draw()}
 function cmpDown(p){
@@ -1071,7 +1078,7 @@ function cmpDown(p){
 }
 function cmpMove(p){
  if(pinch&&pointers.size===2&&pinch.si!=null){const [a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},v=pinch.v,si=pinch.si;
-  const s=Math.max(CF[si]*0.5,Math.min(v.s*d/pinch.d,CF[si]*20));CV[si]={s,x:m.x-(pinch.m.x-v.x)*s/v.s,y:m.y-(pinch.m.y-v.y)*s/v.s};draw();return}
+  const s=Math.max(CF[si]*0.5,Math.min(v.s*d/pinch.d,CF[si]*20));CV[si]={...v,s,x:m.x-(pinch.m.x-v.x)*s/v.s,y:m.y-(pinch.m.y-v.y)*s/v.s};draw();return}
  if(drag&&drag.k==='cadd'){if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>10)drag.moved=true;return}
  if(drag&&drag.k==='cpan'){CV[drag.si]={...drag.v,x:drag.v.x+p.x-drag.sx,y:drag.v.y+p.y-drag.sy};draw()}
 }
@@ -1111,17 +1118,23 @@ function cmpData(){
 const sg=(v,n)=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(n);
 function cmpUI(){
  const d=cmpData();$('csave').disabled=!d;
- if(!d){const miss=[0,1].find(i=>{const s=slotGet(i);return !s||!s.src});$('cmpt').innerHTML=`<p class="empty" style="margin-bottom:10px">要比較需要兩張影像。</p><button class="pri" data-add="${miss}" style="width:100%">＋ 加入第 ${miss+1} 張影像</button>`;return}
+ const loaded=[0,1].map(i=>{const s=slotGet(i);return s&&s.rec&&s.rec.id}).filter(Boolean),av=pt?recsOf(pt.id).filter(r=>!loaded.includes(r.id)):[];
+ const pick=i=>av.map(r=>`<button class="ro" data-pick="${esc(r.id)}" data-slot="${i}">${r.thumb?`<img src="${esc(r.thumb)}" alt="">`:'<span class="ph"></span>'}<span class="pm"><b>${r.xd?fmtD(r.xd):'未填日期'}</b><small class="cv">${cvs(r.curves)}</small></span></button>`).join('');
+ if(!d){const miss=[0,1].find(i=>{const s=slotGet(i);return !s||!s.src});
+  $('cmpt').innerHTML=av.length?`<p class="empty" style="margin-bottom:10px">選一筆「${esc(pt.name)}」的紀錄來比較：</p><div class="pick">${pick(miss)}</div><button data-add="${miss}" style="width:100%;margin-top:10px">＋ 上傳新的 X 光</button>`:`<p class="empty" style="margin-bottom:10px">要比較需要兩張影像。</p><button class="pri" data-add="${miss}" style="width:100%">＋ 加入第 ${miss+1} 張影像</button>`;return}
+ if(cmpPick&&av.length){const o=1-cur;$('cmpt').innerHTML=`<p class="empty" style="margin-bottom:10px">要換掉「${esc(slotName(o))}」，改成哪一筆？</p><div class="pick">${pick(o)}</div><button data-pickq style="width:100%;margin-top:10px">取消</button>`;return}
  const f=(v,n,u)=>v==null?'—':v.toFixed(n)+u;
  let h=`<table class="ct"><tr><th></th><th>${esc(d.names[0])}</th><th>${esc(d.names[1])}</th><th>變化</th></tr>`;
  h+=d.curves.length?d.curves.map(c=>`<tr><td>${esc(c.name)}</td><td>${f(c.a,1,'°')}</td><td>${f(c.b,1,'°')}</td><td class="dv">${c.a!=null&&c.b!=null?sg(c.b-c.a,1)+'°':'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">兩張都畫好 Cobb 角後會列在這裡</td></tr>';
  if(d.dists.length){const u=d.cm?' cm':' px',n=d.cm?2:0;h+=`<tr><th colspan="4" style="text-align:left;padding-top:12px">距垂直線${d.cm?'':'（未設比例尺，僅供參考）'}</th></tr>`+d.dists.map(x=>`<tr><td>${esc(x.t)}</td><td>${f(x.a,n,u)}</td><td>${f(x.b,n,u)}</td><td class="dv">${sg(x.b-x.a,n)}${u}</td></tr>`).join('')}
- h+='</table>'+(d.gap?`<p class="note" style="margin-top:8px">${d.gap}</p>`:'');
+ h+='</table>'+(d.gap?`<p class="note" style="margin-top:8px">${d.gap}</p>`:'')+(av.length?'<button data-swap style="width:100%;margin-top:10px">換一筆紀錄來比較</button>':'');
  $('cmpt').innerHTML=h;
 }
 function buildCmp(){
  const d=cmpData();if(!d)return null;let rects=[];const ss=d.o.map(slotGet);
- const Ht=Math.min(1800,Math.max(...ss.map(s=>s.src.height))),sc=ss.map(s=>Ht/s.src.height),ws=ss.map((s,j)=>Math.round(s.src.width*sc[j]));
+ const sn=prev&&prev.snap||{R:cmpRects(),CV:CV.map(v=>v&&{...v})};
+ const reg=d.o.map((si,j)=>{const r=sn.R[j],v=sn.CV[si],s=ss[j];if(!v||v.src!==s.src)return{x:0,y:0,w:s.src.width,h:s.src.height};return{x:(r.x+6-v.x)/v.s,y:(r.y+34-v.y)/v.s,w:(r.w-12)/v.s,h:(r.h-42)/v.s}});
+ const Ht=Math.round(Math.min(1800,Math.max(900,...reg.map(q=>q.h)))),sc=reg.map(q=>Ht/q.h),ws=reg.map((q,j)=>Math.round(q.w*sc[j]));
  const gp=Math.round(Ht*.02),Wt=ws[0]+ws[1]+gp,fs=Math.max(20,Wt/48),th=Math.round(fs*3.4);
  const iv=id=>$(id).value.trim(),bd=iv('bday'),fd=x=>x?x.replace(/-/g,'/'):'';
  const lines=[[d.names[0]+'  →  '+d.names[1],d.gap].filter(Boolean).join('　　')];
@@ -1137,7 +1150,7 @@ function buildCmp(){
  g.fillStyle='#fff';g.textBaseline='top';L.forEach((o,i)=>{g.font=`${o.b?700:400} ${o.b?fs*1.15:fs}px "Noto Sans TC",sans-serif`;g.fillText(o.t,fs,fs*.9+i*fs*1.6)});
  g.fillStyle='#888';g.font=`${fs*.72}px "Noto Sans TC",sans-serif`;g.fillText('量測結果僅供臨床參考',fs,fh-fs*1.25);
  g.fillStyle='#2a3039';g.fillRect(0,fh-2,Wt,2);
- let ox=0;d.o.forEach((si,j)=>{let sxd='',srs='';withSlot(si,()=>{sxd=xd;srs=S.risser||'';const sv=sel,pv2=pending;sel=null;pending=null;g.drawImage(proc,ox,top,ws[j],Ht);const k=sc[j],x0=ox;g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();exRec=[];clipL=x0;annot(g,p=>({x:x0+p.x*k,y:top+p.y*k}),Math.max(ws[j],Ht)/900);rects=rects.concat(tagR(exRec,k));exRec=null;clipL=0;g.restore();sel=sv;pending=pv2});
+ let ox=0;d.o.forEach((si,j)=>{let sxd='',srs='';withSlot(si,()=>{sxd=xd;srs=S.risser||'';const sv=sel,pv2=pending;sel=null;pending=null;const k=sc[j],x0=ox,q=reg[j];g.save();g.beginPath();g.rect(x0,top,ws[j],Ht);g.clip();g.fillStyle='#000';g.fillRect(x0,top,ws[j],Ht);g.imageSmoothingQuality='high';g.drawImage(proc,x0-q.x*k,top-q.y*k,proc.width*k,proc.height*k);exRec=[];clipL=x0;annot(g,p=>({x:x0+(p.x-q.x)*k,y:top+(p.y-q.y)*k}),Math.max(ws[j],Ht)/900);rects=rects.concat(tagR(exRec,k));exRec=null;clipL=0;g.restore();sel=sv;pending=pv2});
   const ag=[ageStr(bd,sxd),srs&&'Risser '+srs].filter(Boolean).join(' · ');g.fillStyle='#fff';g.font=`700 ${fs*1.25}px "Noto Sans TC",sans-serif`;g.textBaseline='middle';g.textAlign='center';g.fillText(d.names[j],ox+ws[j]/2,fh+th*(ag?.36:.5));
   if(ag){g.fillStyle='#b8c0c9';g.font=`${fs*.9}px "Noto Sans TC",sans-serif`;g.fillText(ag,ox+ws[j]/2,fh+th*.74)}g.textAlign='left';ox+=ws[j]+gp});
  return{c,rects};
@@ -1165,7 +1178,12 @@ function askDate(){$('dti').value=xd||'';$('dtr').value=S.risser||'';dtLabel();$
 $('dtf').addEventListener('submit',e=>{e.preventDefault();xd=$('dti').value;S.risser=$('dtr').value;$('xdate').value=xd;$('dtd').hidden=true;ui()});
 $('dtx').onclick=()=>$('dtd').hidden=true;
 function cmpSlotAt(p){const R=cmpRects(),o=order();for(let j=0;j<2;j++){const r=R[j];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h)return o[j]}return -1}
-$('cmpt').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addSlot(+b.dataset.add)});
+let cmpPick=false;
+$('cmpt').addEventListener('click',async e=>{const b=e.target.closest('[data-add]');if(b){addSlot(+b.dataset.add);return}
+ if(e.target.closest('[data-swap]')){cmpPick=true;cmpUI();return}if(e.target.closest('[data-pickq]')){cmpPick=false;cmpUI();return}
+ const k=e.target.closest('[data-pick]');if(!k)return;const r=RECS.find(x=>x.id===k.dataset.pick),i=+k.dataset.slot;if(!r)return;
+ if(dirtyList().includes(i)&&await ask('這張還沒存檔','換成其他紀錄後，這張的修改會消失。',[['存檔後再換','save',2],['不存檔，直接換','drop'],['取消']]).then(a=>a==='save'?saveCase().then(ok=>ok?'go':null):a==='drop'?'go':null)!=='go')return;
+ const back=cur;if(i!==cur)switchSlot(i);try{await loadRec(r)}catch(_){hint('這筆紀錄讀取失敗')}if(back!==cur)switchSlot(back);cmpPick=false;setTab('cmp')});
 
 /* ---------- cases (個案) ---------- */
 const SEX={M:'男',F:'女'};
@@ -1267,7 +1285,7 @@ async function saveCase(){
   await dbRun(['recs','imgs','pts'],'readwrite',t=>{for(const j of jobs){t.objectStore('recs').put({id:j.id,pid:pt.id,xd:j.xd,risser:JSON.parse(j.S).risser||'',S:j.S,curves:j.curves,thumb:j.thumb,created:j.created,updated:now});if(j.blob)t.objectStore('imgs').put({id:j.id,blob:j.blob})}t.objectStore('pts').put(np)});
   pt=np;
   for(const j of jobs){const r={id:j.id,src:j.s.src,sig:sigOf(JSON.parse(j.S),j.xd),created:j.created};if(src===j.s.src)rec=r;else{const k=slots.findIndex(o=>o&&o.src===j.s.src);if(k>=0)slots[k].rec=r}}
-  persist();hint(jobs.length>1?'兩張都已存檔':'已存檔');return true;
+  persist();loadAll();hint(jobs.length>1?'兩張都已存檔':'已存檔');return true;
  }catch(e){hint('存檔失敗，請再試一次');return false}
  finally{saving=false;$('svb').disabled=false;bindUI()}
 }
