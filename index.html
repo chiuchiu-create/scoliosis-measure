@@ -438,8 +438,8 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <div class="fl ped"><label for="bday">個案生日</label><input type="date" id="bday"><p class="note" id="agev"></p></div>
    <div class="fl ncc ped"><label for="xdate">X 光拍攝日期</label><input type="date" id="xdate"></div>
    <div class="fl ncc ped" id="xrsf"><label for="xrs">Risser 分級（這張 X 光）</label><select id="xrs"><option value="">未評估</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-   <div class="card orc" id="oro1c"><b>個案資訊</b><div class="kv" id="oro1"></div></div>
-   <div class="card orc"><b>治療師資訊</b><div class="kv" id="oro2"></div></div>
+   <div class="fl" id="oro1c"><label>個案資訊</label><div class="card orc"><div class="kv" id="oro1"></div></div></div>
+   <div class="fl" id="oro2c"><label>治療師資訊</label><div class="card orc"><div class="kv" id="oro2"></div></div></div>
    <div class="fl" hidden><label for="tname">使用者姓名</label><input type="text" id="tname" autocomplete="off"></div>
    <div class="fl"><label for="unit">機構名稱（選填）</label><select id="unit"></select></div>
    <p class="note" id="oron"></p>
@@ -447,7 +447,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-69</p>
+   <p class="note nci" id="ver">版本 2026.12.28-70</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
