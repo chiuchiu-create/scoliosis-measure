@@ -478,7 +478,7 @@ body.infost #p-out{height:auto!important;flex:1 1 auto;width:100%;max-width:560p
    <textarea class="nci" id="memo" placeholder="例如：王小明　2026/12 複診　站姿 PA"></textarea>
    <label class="sw nci">圖片加上日期<input type="checkbox" id="stamp" checked></label>
       <p class="note nci">影像只在這台裝置上處理，不會上傳到任何伺服器。量測結果僅供臨床參考，不作為診斷依據。</p>
-   <p class="note nci" id="ver">版本 2026.12.28-100</p>
+   <p class="note nci" id="ver">版本 2026.12.30-101</p>
    <div class="stepbar"><button id="outback" class="sb-l" type="button" aria-label="返回上一步"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="pri sb-r" id="save" type="button"><span id="savet1">已確認輸出資訊</span><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg><b id="savet2">預覽完整圖</b></button></div>
   </div>
  </aside>
@@ -1011,7 +1011,7 @@ function prevSync(){$('pls').value=S.ls||1;$('pas').value=S.as||1;$('opls').text
 function prevStart(cm){
  if(!src)return;if(cm&&!cmpData())return;if(pending!==null){S.lines.splice(pending,1);hist.pop();pending=null}
  sel=null;locked=false;$('pvokt').textContent='確認輸出資訊';prev={from:tab,stage:'lab',show:{chg:1,pt:1,th:1,logo:1},dirty:true,c:null,rects:[],cmp:!!cm,snap:cm?{R:cmpRects(),CV:CV.map(v=>v&&{...v})}:null};prevRender();
- document.querySelector('nav').hidden=true;document.body.classList.add('outflow');paneOnly('p-prev');
+ document.querySelector('nav').hidden=true;unMin();document.body.classList.add('outflow');paneOnly('p-prev');
  prevSync();fitPrev();ui();
 }
 function paneOnly(id){document.querySelectorAll('aside .pane').forEach(p=>p.hidden=p.id!==id)}
@@ -1102,7 +1102,7 @@ function geoStart(){
  pv={ps,c,d:c.getContext('2d').getImageData(0,0,c.width,c.height)};
  geoCv.width=Math.round(src.width*1.5*ps);geoCv.height=Math.round(src.height*1.5*ps);
  autoCrop();geoRender();syncGeo();
- document.querySelector('nav').hidden=true;['cobb','lab','dist','img','cmp','out'].forEach(k=>$('p-'+k).hidden=true);$('p-geo').hidden=false;
+ document.querySelector('nav').hidden=true;unMin();['cobb','lab','dist','img','cmp','out'].forEach(k=>$('p-'+k).hidden=true);$('p-geo').hidden=false;
  fit();ui();
 }
 function geoRender(){
@@ -1496,7 +1496,8 @@ $('pfx').onclick=async()=>{const p=PTS.find(x=>x.id===pfId);if(!p)return;const r
 /* workspace */
 const blobCanvas=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u});
 let cmpFlow=false;
-function flowUI(){document.body.classList.toggle('cmpflow',cmpFlow);document.body.classList.toggle('bound',!!pt);$('hb').lastChild.textContent=pt?pt.name+'主頁':'首頁';$('hl').hidden=!pt}
+function unMin(){document.querySelector('aside').classList.remove('min')}
+function flowUI(){if(cmpFlow)unMin();document.body.classList.toggle('cmpflow',cmpFlow);document.body.classList.toggle('bound',!!pt);$('hb').lastChild.textContent=pt?pt.name+'主頁':'首頁';$('hl').hidden=!pt}
 function resetWork(){if(prev)prevEnd();cmpFlow=false;flowUI();cur=0;slots=[null,null];put(blankSlot());locked=false;drag=null;pinch=null;loupe=null;slotSig='';for(const id of['pname','bday','xdate','memo'])$(id).value='';outSex='';osxUI();syncAdj();$('calLen').value=S.calLen}
 async function loadRec(r){
  const im=await dbGet('imgs',r.id);if(!im||!im.blob)throw new Error('noimg');const c=await blobCanvas(im.blob);
